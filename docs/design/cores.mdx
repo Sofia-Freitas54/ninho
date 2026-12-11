@@ -15,17 +15,18 @@ Tons de verde com um bege de fundo. A paleta foi escolhida pela Sofia em 3/12/20
 | <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#6B8E23"}} /> | Leaf | `#6B8E23` | `leaf` | Ícone de comprado, barra de progresso | 3,8:1: **nunca em texto pequeno** |
 | <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#A3B18A"}} /> | Sage | `#A3B18A` | `sage` | Bordas, item comprado esmaecido | decorativa |
 | <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#C7D5A6"}} /> | Lime | `#C7D5A6` | `lime` | Chips, hover, card selecionado | 7,8:1 com texto Evergreen |
-| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#DCD2B5",border:"1px solid #A3B18A"}} /> | Beige | `#DCD2B5` | `beige` | Fundo de áreas, destaques suaves | 8,1:1 com texto Evergreen |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#DCD2B5",border:"1px solid #A3B18A"}} /> | Beige | `#DCD2B5` | `beige` | Divisórias e detalhes (`borda/suave`) | 8,1:1 com texto Evergreen |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#F4EFE3",border:"1px solid #A3B18A"}} /> | Bege suave | `#F4EFE3` | `bege-suave` | **Fundo das telas** | 10,6:1 com texto Evergreen |
 
 ## Fundo e superfícies
 
 <Info>
-  Decisão da Sofia (11/12): o visual do app segue o **mock 1**, claro, com fundo bege. O mock 2 ficou escuro demais no geral e foi descartado como direção visual.
+  Decisão da Sofia (11/12): o visual do app segue o **mock 1**, claro. O fundo das telas usa um **bege mais suave** (`#F4EFE3`) que o Beige da paleta; o Beige `#DCD2B5` fica só para divisórias e detalhes. O mock 2 ficou escuro demais no geral e foi descartado como direção visual.
 </Info>
 
 | Token | Hex | Token Tailwind | Uso |
 | --- | --- | --- | --- |
-| `background` | `#DCD2B5` | `bg-background` | Fundo de todas as telas, web e app |
+| `background` | `#F4EFE3` | `bg-background` | Fundo de todas as telas, web e app |
 | `surface` | `#FFFFFF` | `bg-surface` | Cards, tabelas, formulários, bottom sheet, barras de navegação |
 
 Texto sobre o fundo e sobre as superfícies é sempre Evergreen.
@@ -42,8 +43,9 @@ As cores já estão no tema do Tailwind, em `web/src/index.css`:
   --color-sage: #a3b18a;
   --color-lime: #c7d5a6;
   --color-beige: #dcd2b5;
+  --color-bege-suave: #f4efe3;
 
-  --color-background: #dcd2b5;
+  --color-background: #f4efe3;
   --color-surface: #ffffff;
 }
 ```
@@ -69,9 +71,9 @@ Uso: `bg-background` no fundo da página, `bg-surface` nos cards, `bg-moss text-
 
 | | Nome | Hex | Uso | Contraste |
 | --- | --- | --- | --- | --- |
-| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#A0452F"}} /> | Terracota | `#A0452F` | Mensagens de erro, campo inválido, botão de excluir, gasto acima do estimado | 6,2:1 sobre branco, 4,1:1 sobre o bege |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#A0452F"}} /> | Terracota | `#A0452F` | Mensagens de erro, campo inválido, botão de excluir, gasto acima do estimado | 6,2:1 sobre branco, 5,4:1 sobre o fundo bege suave |
 
-Sobre o bege, use terracota só em texto grande ou ícone. Em texto pequeno, coloque o erro sobre um card branco.
+Passa no AA tanto sobre os cards brancos quanto sobre o fundo bege suave. Sobre o Beige `#DCD2B5` (4,1:1), use só em texto grande ou ícone.
 
 ## Variáveis no Figma
 
@@ -87,6 +89,7 @@ As cores e medidas são **variáveis** no [arquivo do Figma](https://www.figma.c
 | `verde/sage` | `#A3B18A` |
 | `verde/lime` | `#C7D5A6` |
 | `neutro/bege` | `#DCD2B5` |
+| `neutro/bege-suave` | `#F4EFE3` (valor de `fundo/app`) |
 | `neutro/branco` | `#FFFFFF` |
 | `alerta/terracota` | `#A0452F` |
 

@@ -9,8 +9,10 @@
   --color-lime: #c7d5a6;
   --color-beige: #dcd2b5;
 
-  /* Fundo das telas (bege do mock 1) e superfícies (cards, formulários) */
-  --color-background: #dcd2b5;
+  --color-bege-suave: #f4efe3;
+
+  /* Fundo das telas (bege suave) e superfícies (cards, formulários) */
+  --color-background: #f4efe3;
   --color-surface: #ffffff;
 
   /* Fonte provisória */
