@@ -65,10 +65,44 @@ Uso: `bg-background` no fundo da página, `bg-surface` nos cards, `bg-moss text-
   </Card>
 </CardGroup>
 
-## Falta definir
+## Folha de cores (proposta para o Figma)
 
-<Warning>
-  A paleta não tem **cor de erro**. Sugestão: um terracota (a definir, algo perto de `#B5502F`) para mensagens de erro, campos inválidos e quando o gasto passar do estimado. Precisa ter 4,5:1 sobre branco.
-</Warning>
+Mesma organização da página **Cores** do Fixr: escala da primária, tons neutros de modo claro e escuro, e escalas de erro, alerta e sucesso. As 6 cores oficiais estão marcadas com ★. Os demais tons são **proposta** e podem mudar no Figma.
 
-Também faltam os tons de **sucesso** e **aviso**, se forem diferentes de Leaf, e a versão do tema escuro.
+### Primária (verde)
+
+| 50 | 100 | 200 ★ | 300 ★ | 400 | 500 ★ | 600 | 700 ★ | 800 | 900 ★ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `#F1F4EA` | `#E2E9D2` | `#C7D5A6` Lime | `#A3B18A` Sage | `#86A15A` | `#6B8E23` Leaf | `#557029` | `#3C5A3A` Moss | `#2C4834` | `#1F3B2E` Evergreen |
+
+### Tons: modo claro
+
+| Papel | Hex |
+| --- | --- |
+| Background | `#DCD2B5` ★ Beige |
+| Card / superfície | `#FFFFFF` |
+| Borda | `#A3B18A` |
+| Texto | `#1F3B2E` |
+| Texto secundário | `#45584A` (5:1 sobre o bege) |
+
+O **modo escuro** fica para depois do MVP.
+
+### Erros (terracota)
+
+| 50 | 200 | 400 | 600 | 800 |
+| --- | --- | --- | --- | --- |
+| `#FBEDE8` | `#F0B9A6` | `#D7714F` | `#B5502F` | `#7E3520` |
+
+O 600 tem 5:1 sobre branco: use em texto sobre cards. Sobre o bege, use o 800.
+
+### Alertas (mostarda)
+
+| 50 | 200 | 400 | 600 | 800 |
+| --- | --- | --- | --- | --- |
+| `#FBF4E2` | `#F1DB9C` | `#E0B444` | `#B98A1C` | `#7A5B12` |
+
+Texto de alerta sempre no 800; os outros tons são para fundos e ícones.
+
+### Sucesso
+
+Como a primária já é verde, sucesso usa a própria primária: **Leaf** (`#6B8E23`) em ícones e **Moss** (`#3C5A3A`) em texto.

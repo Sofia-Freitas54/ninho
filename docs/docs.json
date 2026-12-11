@@ -26,7 +26,10 @@
     "groups": [
       {
         "group": "Começando",
-        "pages": ["introduction", "rodando-localmente"]
+        "pages": [
+          "introduction",
+          "rodando-localmente"
+        ]
       },
       {
         "group": "Design e UI/UX",
@@ -36,12 +39,16 @@
           "design/tipografia",
           "design/componentes",
           "design/telas",
-          "design/animacoes"
+          "design/animacoes",
+          "design/figma"
         ]
       },
       {
         "group": "Produto",
-        "pages": ["produto/sprints", "produto/modelo-de-dados"]
+        "pages": [
+          "produto/sprints",
+          "produto/modelo-de-dados"
+        ]
       }
     ]
   },

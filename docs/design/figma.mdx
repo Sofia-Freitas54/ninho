@@ -1,0 +1,47 @@
+---
+title: "Figma"
+description: "Como o arquivo do Ninho no Figma está organizado."
+icon: "figma"
+---
+
+<Card title="Projeto Design Ninho no Figma" icon="figma" href="https://www.figma.com/files/team/1360056677427159357/folder/222893101">
+  Projeto do time no Figma onde fica o arquivo de design do Ninho.
+</Card>
+
+O arquivo segue a mesma organização do arquivo do **Fixr**: uma página por assunto, e as telas agrupadas em seções por fluxo.
+
+## Páginas do arquivo
+
+| Página | O que tem |
+| --- | --- |
+| 🏡 Bem-vindo(a) | Capa com o logo do Ninho e o aviso "alterne entre as páginas no canto superior esquerdo" |
+| Telas: Protótipo | Todas as telas da web e do app, em seções, ligadas no modo protótipo |
+| Assets | Logo (claro e escuro), ícone do app, favicon, imagens de compartilhamento (og:image) e banner da documentação |
+| Cores | A folha de cores: primária, tons de modo claro e escuro, erros, alertas e sucesso. Ver [Cores](/design/cores) |
+| Landing | Página de apresentação do Ninho (depois do MVP) |
+
+## Seções da página "Telas: Protótipo"
+
+| Seção | Telas |
+| --- | --- |
+| Login | Entrar, criar conta, confirmar e-mail, criar senha nova, esqueci a senha, redefinir senha, e-mails |
+| Componentes | Botões, campos, chips de prioridade, card de item, barra de progresso, bottom sheet, navegação. Ver [Componentes](/design/componentes) |
+| Web: Usar | Visão geral, lista por cômodo, novo item, marcar comprado, resumo de gastos, perfil |
+| App: Usar | Início, cômodo, novo item, marcar comprado (bottom sheet), resumo, perfil |
+| Gerenciar | Gerenciar cômodos, confirmar exclusão, estados vazio, carregando e erro |
+| Modelos e exemplos | Variações que foram testadas e descartadas, para consulta |
+| Diagramas e cronograma | Fluxo do login, mapa de telas e o plano das sprints |
+
+## Protótipo e animações
+
+As telas de cada fluxo ficam ligadas no modo protótipo do Figma, usando as durações e curvas de [Animações](/design/animacoes):
+
+- Transições entre telas: **Smart animate**, 350 ms.
+- Bottom sheet: **Move in** de baixo, 350 ms.
+- Check de comprado: troca de variante do componente, 150 ms.
+
+## Regras do arquivo
+
+- Frames da web em 1440 px de largura, com versão de 390 px para o celular. Frames do app em 390 × 844 (iPhone 14).
+- Toda cor e todo texto vêm de **estilos** do arquivo, nunca de valores soltos.
+- Nomes de camadas e telas em português.
