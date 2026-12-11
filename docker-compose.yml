@@ -20,7 +20,8 @@ services:
 
   api:
     build: ./api
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    # Aplica as migrações do banco antes de subir a API
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     env_file: .env
     environment:
       # Necessário para a recarga automática funcionar com pastas montadas no Windows/macOS

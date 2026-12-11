@@ -91,6 +91,17 @@ Para **apagar também os dados do banco** e começar do zero:
 docker compose down -v
 ```
 
+## Banco de dados e migrações
+
+A API aplica as migrações do banco (Alembic) sozinha toda vez que o container sobe. Para criar uma migração nova depois de mudar um modelo:
+
+```powershell
+docker compose exec api alembic revision --autogenerate -m "descreva a mudança"
+docker compose exec api alembic upgrade head
+```
+
+Os testes usam um banco separado, `ninho_test`, criado automaticamente no mesmo Postgres. O banco de desenvolvimento não é tocado.
+
 ## Testes e verificações
 
 Com o projeto rodando (passo 4):
