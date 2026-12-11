@@ -1,0 +1,74 @@
+---
+title: "Cores"
+description: "A paleta do Ninho, o uso de cada cor e o contraste."
+icon: "droplet"
+---
+
+Tons de verde com um bege de fundo. A paleta foi escolhida pela Sofia em 3/12/2026. O uso de cada cor segue o contraste (WCAG), para o texto ficar legível.
+
+## Paleta
+
+| | Nome | Hex | Token Tailwind | Uso | Contraste |
+| --- | --- | --- | --- | --- | --- |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#1F3B2E"}} /> | Evergreen | `#1F3B2E` | `evergreen` | Texto principal, cabeçalho, títulos | 12,2:1 sobre branco |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#3C5A3A"}} /> | Moss | `#3C5A3A` | `moss` | Botão principal (texto branco), links | 7,7:1 com texto branco |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#6B8E23"}} /> | Leaf | `#6B8E23` | `leaf` | Ícone de comprado, barra de progresso | 3,8:1: **nunca em texto pequeno** |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#A3B18A"}} /> | Sage | `#A3B18A` | `sage` | Bordas, item comprado esmaecido | decorativa |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#C7D5A6"}} /> | Lime | `#C7D5A6` | `lime` | Chips, hover, card selecionado | 7,8:1 com texto Evergreen |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#DCD2B5",border:"1px solid #A3B18A"}} /> | Beige | `#DCD2B5` | `beige` | Fundo de áreas, destaques suaves | 8,1:1 com texto Evergreen |
+
+## Fundo e superfícies
+
+<Info>
+  Decisão da Sofia (11/12): o app usa o **fundo bege claro do mock 1**. O mock 2, escuro, foi descartado.
+</Info>
+
+| Token | Hex | Token Tailwind | Uso |
+| --- | --- | --- | --- |
+| `background` | `#DCD2B5` | `bg-background` | Fundo de todas as telas, web e app |
+| `surface` | `#FFFFFF` | `bg-surface` | Cards, tabelas, formulários, bottom sheet, barras de navegação |
+
+Texto sobre o fundo e sobre as superfícies é sempre Evergreen.
+
+## No código
+
+As cores já estão no tema do Tailwind, em `web/src/index.css`:
+
+```css
+@theme {
+  --color-evergreen: #1f3b2e;
+  --color-moss: #3c5a3a;
+  --color-leaf: #6b8e23;
+  --color-sage: #a3b18a;
+  --color-lime: #c7d5a6;
+  --color-beige: #dcd2b5;
+
+  --color-background: #dcd2b5;
+  --color-surface: #ffffff;
+}
+```
+
+Uso: `bg-background` no fundo da página, `bg-surface` nos cards, `bg-moss text-white` no botão principal, `text-evergreen`, `border-sage`.
+
+## Combinações certas e erradas
+
+<CardGroup cols={2}>
+  <Card title="Pode" icon="check">
+    - Texto Evergreen sobre branco, Beige ou Lime.
+    - Texto branco sobre Moss.
+    - Leaf em ícones e barras, com 3:1 ou mais.
+  </Card>
+  <Card title="Não pode" icon="xmark">
+    - Texto pequeno em Leaf ou Sage.
+    - Texto branco sobre Leaf, Sage ou Lime.
+    - Diferenciar estados só pela cor (use também ícone ou texto).
+  </Card>
+</CardGroup>
+
+## Falta definir
+
+<Warning>
+  A paleta não tem **cor de erro**. Sugestão: um terracota (a definir, algo perto de `#B5502F`) para mensagens de erro, campos inválidos e quando o gasto passar do estimado. Precisa ter 4,5:1 sobre branco.
+</Warning>
+
+Também faltam os tons de **sucesso** e **aviso**, se forem diferentes de Leaf, e a versão do tema escuro.

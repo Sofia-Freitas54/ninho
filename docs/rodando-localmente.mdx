@@ -1,0 +1,89 @@
+---
+title: "Rodando localmente"
+description: "Passo a passo para subir o Ninho no Windows com Docker."
+icon: "terminal"
+---
+
+Tudo roda dentro de containers: você não precisa instalar Python nem Node para usar o app.
+
+<Steps>
+  <Step title="Instale os pré-requisitos (só na primeira vez)">
+    - [Docker Desktop](https://www.docker.com/products/docker-desktop/). Depois de instalar, abra e espere aparecer **Engine running**.
+    - [Git para Windows](https://git-scm.com/download/win).
+  </Step>
+  <Step title="Abra o PowerShell na pasta do projeto">
+    ```powershell
+    cd "C:\Sofii\My Projects\Ninho"
+    ```
+  </Step>
+  <Step title="Crie o arquivo .env (só na primeira vez em cada computador)">
+    ```powershell
+    Copy-Item .env.example .env
+    ```
+    O `.env` guarda usuário e senha do banco de desenvolvimento e não vai para o git.
+  </Step>
+  <Step title="Suba o projeto">
+    ```powershell
+    docker compose up -d --build
+    ```
+    Na primeira vez demora alguns minutos. Para conferir:
+    ```powershell
+    docker compose ps
+    ```
+    Devem aparecer `ninho-db-1` (healthy), `ninho-api-1` e `ninho-web-1`, todos `Up`.
+  </Step>
+  <Step title="Abra no navegador">
+    | O quê | URL |
+    | --- | --- |
+    | App (front-end) | http://localhost:5173 |
+    | API | http://localhost:8000 |
+    | Documentação da API | http://localhost:8000/docs |
+    | Health check | http://localhost:8000/api/v1/health |
+
+    Na página do app, o indicador deve mostrar **API no ar**.
+  </Step>
+</Steps>
+
+## Logs, parar e apagar dados
+
+```powershell
+docker compose logs -f        # todos os serviços (Ctrl+C para sair)
+docker compose logs -f api    # só a API
+docker compose down           # para tudo; o banco continua salvo
+docker compose down -v        # para e APAGA os dados do banco
+```
+
+## Testes e verificações
+
+```powershell
+docker compose exec api pytest
+docker compose exec api ruff check .
+docker compose exec web npm run typecheck
+docker compose exec web npm run lint
+```
+
+## Esta documentação
+
+Precisa do Node instalado no computador.
+
+```powershell
+cd "C:\Sofii\My Projects\Ninho\docs"
+npm install
+npm run dev
+```
+
+Abre em http://localhost:3000.
+
+## Problemas comuns
+
+<AccordionGroup>
+  <Accordion title="failed to connect to the docker API">
+    O Docker Desktop está fechado. Abra, espere **Engine running** e rode o comando de novo.
+  </Accordion>
+  <Accordion title="port is already allocated (5173, 8000 ou 5432)">
+    Outro programa usa a porta. A 5432 costuma ser um PostgreSQL instalado no Windows. Feche o programa ou troque a porta da esquerda no `docker-compose.yml` (ex.: `"5433:5432"`).
+  </Accordion>
+  <Accordion title="O indicador mostra API fora do ar">
+    Veja `docker compose logs api`. Se o `.env` estiver faltando, refaça o passo 3.
+  </Accordion>
+</AccordionGroup>

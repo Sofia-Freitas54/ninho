@@ -1,0 +1,51 @@
+---
+title: "Sprints"
+description: "Plano das sprints, uma semana cada, revisado em 11/12/2026."
+icon: "calendar"
+---
+
+Os cards de cada sprint estão no [Linear](https://linear.app/fixrfam/project/enxoval-de-casa-35f60c716822). O login entrou logo depois da Sprint 0.
+
+| Sprint | Objetivo | Até |
+| --- | --- | --- |
+| 0 | Fundação: Docker, API, front, lint, README | 11/12 |
+| 1 | Autenticação na API | 20/12 |
+| 2 | Telas de login | 27/12 |
+| 3 | API de cômodos e itens, dados por usuário | 03/01 |
+| 4 | Telas de cadastro | 10/01 |
+| 5 | Compras e resumo: **MVP local pronto** | 17/01 |
+| 6 | Acabamento: celular, testes do front, backup | 24/01 |
+| 7 | Hospedagem e e-mail de produção: **app no ar** | 31/01 |
+| Paralelo | Design no Figma | 20/12 |
+| Depois | App Android e iOS (React Native com Expo) | — |
+
+## Sprint 0: Fundação
+
+Feito: repositório, `docker-compose` com web, api e db, API com `GET /api/v1/health`, front com Tailwind e indicador da API, lint, typecheck e README.
+
+Falta: levantamento nesta documentação, repositório no GitHub e CI com GitHub Actions.
+
+## Sprint 1: Autenticação na API
+
+- Conectar Postgres com SQLAlchemy e Alembic.
+- Tabelas de usuários e tokens.
+- Hash Argon2, senha provisória (48 h) e regras da senha nova.
+- Envio de e-mail com Mailpit em desenvolvimento, textos em português.
+- Cadastro, confirmar e-mail, reenviar confirmação.
+- Login, refresh e logout com JWT.
+- Troca obrigatória de senha no primeiro acesso (403 `password_change_required`).
+- Esqueci minha senha.
+- Proteger rotas, `GET /me`, limite de tentativas.
+- Testes do fluxo inteiro.
+
+## Sprint 2: Telas de login
+
+Cadastro, login, confirmação, nova senha, esqueci e redefinir senha; sessão no front (só entra logado, renova token, sair).
+
+## Sprints 3 a 7
+
+- **3:** modelos, CRUD de cômodos e itens, filtros, dados separados por usuário, tipos TypeScript gerados pelo OpenAPI.
+- **4:** layout base, lista por cômodo, formulário de item, gerenciar cômodos, confirmação antes de excluir.
+- **5:** comprar e desfazer compra, resumo de gastos, check na lista, filtros e busca na tela.
+- **6:** layout no celular, estados vazio/carregando/erro, Vitest, script de backup, ajustes do uso real.
+- **7:** compose de produção, hospedagem, domínio e HTTPS, backup agendado, e-mail de produção.

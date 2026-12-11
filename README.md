@@ -125,10 +125,22 @@ Veja os logs da API com `docker compose logs api`. Se o `.env` estiver faltando,
 Dependências novas pedem rebuild: `docker compose up -d --build`.
 No front, se ainda assim faltar pacote: `docker compose down` e depois `docker compose up -d --build --renew-anon-volumes`.
 
+## Documentação
+
+A documentação completa (design, telas, animações, sprints e modelo de dados) fica em `docs/`, feita com [Mintlify](https://mintlify.com). Para ver no navegador (precisa do Node instalado):
+
+```powershell
+cd docs
+npm install
+npm run dev
+```
+
+Abre em http://localhost:3000.
+
 ## Estrutura
 
 ```
 api/   Python 3.12 + FastAPI (app/main.py, app/config.py, tests/)
 web/   TypeScript + React + Vite + Tailwind (src/)
-docs/  Documentação do projeto
+docs/  Documentação do projeto (Mintlify)
 ```

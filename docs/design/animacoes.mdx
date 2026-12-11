@@ -1,0 +1,68 @@
+---
+title: "Animações"
+description: "Durações, curvas e as animações de cada interação."
+icon: "wand-magic-sparkles"
+---
+
+Animação no Ninho serve para **dar retorno** e **mostrar de onde as coisas vêm**, nunca para enfeitar. Tudo curto.
+
+## Durações
+
+| Token | Tempo | Uso |
+| --- | --- | --- |
+| `rapida` | 150 ms | Hover, foco, troca de cor, check |
+| `media` | 250 ms | Abrir menus, chips, trocar de aba, toast |
+| `lenta` | 350 ms | Bottom sheet, diálogo, troca de tela |
+
+## Curvas (easing)
+
+| Token | Curva | Uso |
+| --- | --- | --- |
+| `entrar` | `cubic-bezier(0.2, 0, 0, 1)` | Algo aparecendo ou entrando na tela |
+| `sair` | `cubic-bezier(0.4, 0, 1, 1)` | Algo saindo |
+| `padrao` | `cubic-bezier(0.2, 0, 0.2, 1)` | Mudanças de estado no lugar |
+
+## Interações
+
+<AccordionGroup>
+  <Accordion title="Marcar como comprado" icon="circle-check">
+    1. O checkbox enche de Leaf e o ✓ é desenhado (150 ms, `entrar`).
+    2. O nome ganha o risco da esquerda para a direita e esmaece para Sage (250 ms).
+    3. Os totais da tela contam até o novo valor (350 ms).
+    4. No app, vibração curta (haptic leve).
+
+    Desmarcar faz o caminho inverso, sem a vibração.
+  </Accordion>
+  <Accordion title="Abrir bottom sheet (app)" icon="up-long">
+    Sobe de baixo (`translateY(100%)` → `0`) em 350 ms com `entrar`; o fundo escurece até 40% em 250 ms. Fecha arrastando para baixo ou tocando fora, em 250 ms com `sair`.
+  </Accordion>
+  <Accordion title="Barra de progresso" icon="bars-progress">
+    Ao mudar, a largura anima até o novo valor em 350 ms com `padrao`. Ao abrir a tela, cresce do zero uma vez.
+  </Accordion>
+  <Accordion title="Diálogos (web)" icon="window-maximize">
+    Fade + leve aumento (`scale(0.96)` → `1`) em 250 ms.
+  </Accordion>
+  <Accordion title="Toast de confirmação" icon="message">
+    "Item salvo": entra de baixo em 250 ms, fica 3 s, sai em 150 ms.
+  </Accordion>
+  <Accordion title="Troca de tela (app)" icon="arrow-right-arrow-left">
+    Padrão de cada sistema: deslizar lateral no iOS, fade + deslize curto no Android.
+  </Accordion>
+</AccordionGroup>
+
+## Reduzir movimento
+
+<Warning>
+  Quando a pessoa ativa **reduzir movimento** no sistema, as animações de deslocamento viram só troca de opacidade e as durações caem para 0–150 ms.
+</Warning>
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+```
+
+No app (React Native), usar `AccessibilityInfo.isReduceMotionEnabled()`.

@@ -1,0 +1,58 @@
+---
+title: "Componentes"
+description: "Os blocos que se repetem nas telas da web e do app."
+icon: "cubes"
+---
+
+A biblioteca base ainda vai ser escolhida (shadcn/ui, Headless UI ou componentes próprios). Esta página descreve **como cada componente deve ser**, valha a biblioteca que for.
+
+## Botões
+
+| Variante | Visual | Uso |
+| --- | --- | --- |
+| Principal | Fundo Moss, texto branco, raio 10 px | Uma ação principal por tela ("Salvar item", "Entrar") |
+| Secundário | Borda Sage, texto Evergreen, fundo branco | Ações alternativas ("Cancelar") |
+| Fantasma | Sem fundo, texto Moss | Links de ação ("Ver todos") |
+| Perigo | Cor de erro (a definir) | Excluir |
+
+Altura mínima de **44 px**. Estados: normal, hover (escurece 8%), foco (anel de 2 px), desabilitado (50% de opacidade), carregando (spinner no lugar do ícone).
+
+## Chips de prioridade
+
+| Prioridade | Fundo | Texto |
+| --- | --- | --- |
+| Alta | Beige | Evergreen, com ícone de seta para cima |
+| Média | Lime | Evergreen |
+| Baixa | Branco com borda Sage | Evergreen |
+
+O nome da prioridade sempre aparece escrito: a cor sozinha não basta.
+
+## Card de item
+
+- Checkbox de comprado à esquerda (alvo de 44 px).
+- Nome em destaque; prioridade e valores embaixo.
+- Comprado: nome riscado, cor Sage, valor pago no lugar do estimado.
+- Link da loja abre em nova aba.
+
+## Barra de progresso
+
+Trilho Beige, preenchimento Leaf, altura 8 px (6 px no app), cantos arredondados. Sempre acompanhada do número ("46 de 128").
+
+## Bottom sheet (app)
+
+Painel que sobe de baixo para ações rápidas: marcar comprado (pede valor real e data), editar, excluir. Alça no topo, fundo branco, cantos de 20 px, fundo da tela escurecido.
+
+## Navegação
+
+<Tabs>
+  <Tab title="Web">
+    Barra superior com logo, links (Visão geral, Cômodos, Lista de compras) e o botão "Novo item". No computador largo, pode virar **sidebar** à esquerda; no celular, os links quebram em linha.
+  </Tab>
+  <Tab title="App">
+    **Barra inferior** com Início, Cômodos, Compras e Perfil, ícone e texto. Botão flutuante "+" acima dela para adicionar item.
+  </Tab>
+</Tabs>
+
+## Campos de formulário
+
+Altura 48 px, borda cinza-esverdeada, raio 10 px, rótulo sempre visível acima (nunca só placeholder). Erro: borda e mensagem na cor de erro, abaixo do campo.

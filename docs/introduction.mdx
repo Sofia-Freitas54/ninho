@@ -1,0 +1,54 @@
+---
+title: "Introdução"
+description: "O que é o Ninho, para quem é e como está montado."
+icon: "house"
+---
+
+O **Ninho** é um app para montar o enxoval da casa nova, cômodo por cômodo. Você cadastra o que pretende comprar, marca o que já comprou e acompanha quanto planejou gastar contra quanto gastou de fato.
+
+Ele começa como **site responsivo** (computador e celular) e depois ganha um **app para Android e iOS**, usando a mesma API.
+
+## O que o app faz
+
+<CardGroup cols={2}>
+  <Card title="Itens por cômodo" icon="couch">
+    Nome, quantidade, valor estimado, link da loja, prioridade, data planejada e observações.
+  </Card>
+  <Card title="Check de comprado" icon="circle-check">
+    Um toque marca o item como comprado e registra o valor real e a data.
+  </Card>
+  <Card title="Resumo de gastos" icon="chart-pie">
+    Estimado, gasto, quanto falta e progresso, no total e por cômodo.
+  </Card>
+  <Card title="Conta própria" icon="lock">
+    Cadastro com confirmação por e-mail e senha provisória, trocada no primeiro acesso.
+  </Card>
+</CardGroup>
+
+## Stack
+
+| Parte | Tecnologias |
+| --- | --- |
+| Front-end | TypeScript (modo estrito), React, Vite, Tailwind CSS |
+| API | Python 3.12, FastAPI, SQLAlchemy 2, Alembic |
+| Banco | PostgreSQL 16 |
+| Ambiente | Docker Compose |
+| Qualidade | ESLint, Prettier, `tsc`, pytest, Ruff |
+| App (futuro) | React Native com Expo |
+
+## Onde está cada coisa
+
+<CardGroup cols={2}>
+  <Card title="Rodar localmente" icon="terminal" href="/rodando-localmente">
+    Passo a passo para subir o projeto no Windows.
+  </Card>
+  <Card title="Design e UI/UX" icon="palette" href="/design/visao-geral">
+    Cores, tipografia, componentes, telas e animações.
+  </Card>
+  <Card title="Sprints" icon="calendar" href="/produto/sprints">
+    Plano das sprints 0 a 7 e o que entra em cada uma.
+  </Card>
+  <Card title="Linear" icon="list-check" href="https://linear.app/fixrfam/project/enxoval-de-casa-35f60c716822">
+    Os cards de cada sprint.
+  </Card>
+</CardGroup>

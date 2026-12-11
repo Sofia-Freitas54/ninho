@@ -1,0 +1,50 @@
+---
+title: "Telas"
+description: "Lista de telas da web e do app, com o que cada uma mostra."
+icon: "mobile-screen"
+---
+
+<CardGroup cols={3}>
+  <Card title="Mock: web e app" icon="object-group" href="https://claude.ai/artifact/LX16yRMQFWCwx1SXAgEWeU" />
+  <Card title="Mock: versão 2" icon="object-group" href="https://claude.ai/artifact/PftShxicuPhqtg94BFwx8C" />
+  <Card title="Figma" icon="figma">Link em breve.</Card>
+</CardGroup>
+
+## Autenticação (Sprint 2)
+
+```mermaid
+flowchart LR
+  A[Criar conta<br/>nome e e-mail] --> B[E-mail com link<br/>e senha provisória]
+  B --> C[Confirmar e-mail]
+  C --> D[Entrar com a<br/>senha provisória]
+  D --> E[Criar senha nova<br/>obrigatório]
+  E --> F[Início]
+  D -. esqueci a senha .-> G[Link por e-mail] --> H[Redefinir senha] --> D
+```
+
+| Tela | Web | App | O que tem |
+| --- | --- | --- | --- |
+| Entrar | ✓ | ✓ | E-mail, senha, "esqueci a senha", "criar conta"; erro de e-mail não confirmado com botão reenviar |
+| Criar conta | ✓ | ✓ | Nome e e-mail; aviso "confira seu e-mail" |
+| Confirmar e-mail | ✓ | ✓ | Abre pelo link; sucesso ou link vencido com reenviar |
+| Criar senha nova | ✓ | ✓ | Aparece no primeiro acesso e não deixa sair até trocar; regras da senha ao digitar |
+| Esqueci a senha | ✓ | ✓ | Campo de e-mail e aviso de envio |
+| Redefinir senha | ✓ | ✓ | Abre pelo link; senha nova duas vezes |
+
+## Enxoval
+
+| Tela | Web | App | O que tem |
+| --- | --- | --- | --- |
+| Visão geral / Início | ✓ | ✓ | Estimado, gasto, comprados, economia; cards por cômodo com progresso; próximas compras de prioridade alta |
+| Lista por cômodo | ✓ | ✓ | Abas de cômodos, filtros (todos, pendentes, comprados), itens com check, prioridade, valores e link |
+| Novo item / editar | ✓ | ✓ | Nome, cômodo, prioridade, quantidade, valor estimado, valor real, link, data planejada, observações |
+| Marcar comprado | Diálogo | Bottom sheet | Valor real (sugere o estimado) e data (hoje) |
+| Resumo de gastos | ✓ | ✓ | Totais e progresso por cômodo |
+| Gerenciar cômodos | ✓ | ✓ | Criar, renomear, reordenar, excluir |
+| Perfil | ✓ | ✓ | Nome, e-mail, trocar senha, sair |
+
+## Estados que toda tela precisa
+
+- **Vazio**: o que fazer em seguida ("Adicione o primeiro item da Cozinha").
+- **Carregando**: esqueleto dos cards, não spinner de tela cheia.
+- **Erro**: mensagem curta e botão "Tentar de novo".

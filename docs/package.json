@@ -1,0 +1,12 @@
+{
+  "name": "ninho-docs",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "mint dev",
+    "check": "mint broken-links"
+  },
+  "devDependencies": {
+    "mint": "^4.0.0"
+  }
+}

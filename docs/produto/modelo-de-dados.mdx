@@ -1,0 +1,75 @@
+---
+title: "Modelo de dados"
+description: "Tabelas do banco e como os totais são calculados."
+icon: "database"
+---
+
+Totais e progresso são **calculados na consulta**, não guardados. Dinheiro é sempre `decimal(12,2)`, nunca float.
+
+```mermaid
+erDiagram
+  users ||--o{ auth_tokens : tem
+  users ||--o{ rooms : tem
+  rooms ||--o{ items : tem
+```
+
+## users (Sprint 1)
+
+| Campo | Tipo | Regra |
+| --- | --- | --- |
+| id | UUID | chave primária |
+| name | texto | obrigatório |
+| email | texto | único, guardado em minúsculas |
+| password_hash | texto | Argon2 |
+| email_confirmed_at | data e hora | vazio até confirmar |
+| must_change_password | booleano | começa `true` |
+| temp_password_expires_at | data e hora | 48 h após gerar |
+| created_at / updated_at | data e hora | automáticos |
+
+## auth_tokens (Sprint 1)
+
+| Campo | Tipo | Regra |
+| --- | --- | --- |
+| id | UUID | chave primária |
+| user_id | UUID | aponta para users |
+| type | enum | `confirm_email`, `reset_password`, `refresh` |
+| token_hash | texto | nunca o token em texto |
+| expires_at / used_at / created_at | data e hora | |
+
+## rooms (cômodos)
+
+| Campo | Tipo | Regra |
+| --- | --- | --- |
+| id | UUID | chave primária |
+| user_id | UUID | dono do cômodo |
+| name | texto (até 80) | obrigatório, único por usuário |
+| icon | texto | opcional |
+| position | inteiro | ordem de exibição |
+| created_at / updated_at | data e hora | automáticos |
+
+Lista inicial sugerida: Cozinha, Sala, Quarto, Banheiro, Área de serviço.
+
+## items (itens)
+
+| Campo | Tipo | Regra |
+| --- | --- | --- |
+| id | UUID | chave primária |
+| room_id | UUID | obrigatório; ao excluir o cômodo, mover ou excluir os itens |
+| name | texto (até 120) | obrigatório |
+| quantity | inteiro | padrão 1, maior que 0 |
+| estimated_price | decimal(12,2) | valor unitário estimado, opcional, ≥ 0 |
+| actual_price | decimal(12,2) | total pago, preenchido ao comprar, ≥ 0 |
+| purchase_url | texto | opcional, http ou https |
+| priority | enum | alta, média, baixa; padrão média |
+| purchased | booleano | padrão falso |
+| purchased_at | data | data da compra |
+| planned_date | data | opcional, quando pretende comprar |
+| notes | texto | opcional |
+| created_at / updated_at | data e hora | automáticos |
+
+## Cálculos do resumo
+
+- **Estimado** = soma de `estimated_price × quantity`.
+- **Gasto** = soma de `actual_price` dos itens comprados.
+- **Falta** = estimado dos itens ainda não comprados.
+- **Progresso** = itens comprados ÷ total de itens.

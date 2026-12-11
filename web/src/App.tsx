@@ -28,14 +28,14 @@ function App() {
   const info = statusInfo[status];
 
   return (
-    <main className="bg-beige text-evergreen flex min-h-screen flex-col items-center justify-center gap-6 p-6">
+    <main className="bg-background text-evergreen flex min-h-screen flex-col items-center justify-center gap-6 p-6">
       <h1 className="text-6xl font-bold tracking-tight">Ninho</h1>
       <p className="text-moss max-w-md text-center text-lg">
         O enxoval da sua casa nova, cômodo por cômodo.
       </p>
       <div
         role="status"
-        className="flex items-center gap-3 rounded-full bg-white/70 px-5 py-2 text-sm font-medium shadow-sm"
+        className="bg-surface flex items-center gap-3 rounded-full px-5 py-2 text-sm font-medium shadow-sm"
       >
         <span className={`size-3 rounded-full ${info.cor}`} aria-hidden="true" />
         {info.texto}

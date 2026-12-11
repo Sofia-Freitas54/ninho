@@ -1,0 +1,51 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Ninho",
+  "description": "Documentação do Ninho, o app para montar o enxoval da casa nova.",
+  "colors": {
+    "primary": "#3C5A3A",
+    "light": "#6B8E23",
+    "dark": "#1F3B2E"
+  },
+  "background": {
+    "color": {
+      "light": "#DCD2B5",
+      "dark": "#12221B"
+    }
+  },
+  "fonts": {
+    "family": "Plus Jakarta Sans"
+  },
+  "logo": {
+    "light": "/logo/ninho-light.svg",
+    "dark": "/logo/ninho-dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Começando",
+        "pages": ["introduction", "rodando-localmente"]
+      },
+      {
+        "group": "Design e UI/UX",
+        "pages": [
+          "design/visao-geral",
+          "design/cores",
+          "design/tipografia",
+          "design/componentes",
+          "design/telas",
+          "design/animacoes"
+        ]
+      },
+      {
+        "group": "Produto",
+        "pages": ["produto/sprints", "produto/modelo-de-dados"]
+      }
+    ]
+  },
+  "footer": {
+    "socials": {}
+  }
+}

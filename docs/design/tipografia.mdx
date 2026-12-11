@@ -1,0 +1,32 @@
+---
+title: "Tipografia"
+description: "Fonte, escala de tamanhos e regras de texto."
+icon: "font"
+---
+
+## Fonte
+
+**Plus Jakarta Sans** (Google Fonts), provisória até a escolha final no Figma. É uma sans geométrica, amigável e muito legível em números, o que ajuda nos valores em reais.
+
+No código ela está em `web/index.html` (link do Google Fonts) e no tema do Tailwind como `--font-sans`.
+
+## Escala
+
+| Nome | Tamanho / altura da linha | Peso | Uso |
+| --- | --- | --- | --- |
+| Display | 36 / 40 px | 700 | Título da página inicial |
+| H1 | 28 / 34 px | 700 | Título de tela |
+| H2 | 22 / 28 px | 600 | Seções ("Por cômodo") |
+| H3 | 18 / 24 px | 600 | Título de card |
+| Corpo | 16 / 24 px | 400 | Texto geral, campos |
+| Corpo pequeno | 14 / 20 px | 400–500 | Legendas, linhas de tabela |
+| Legenda | 12 / 16 px | 600 | Chips, rótulos |
+| Valor grande | 30 / 36 px | 600 | Números do resumo |
+
+## Regras
+
+- Valores em reais com `font-variant-numeric: tabular-nums`, para as colunas alinharem.
+- Formato brasileiro: `R$ 1.389,00`.
+- Campos de formulário com **16 px** no celular (menos que isso faz o iPhone dar zoom).
+- No máximo 2 pesos por tela além do corpo.
+- Texto em português, frases curtas, sem caixa alta em parágrafos.

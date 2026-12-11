@@ -9,6 +9,16 @@
   --color-lime: #c7d5a6;
   --color-beige: #dcd2b5;
 
+  /* Fundo das telas (bege do mock 1) e superfícies (cards, formulários) */
+  --color-background: #dcd2b5;
+  --color-surface: #ffffff;
+
   /* Fonte provisória */
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-evergreen;
+  }
 }
