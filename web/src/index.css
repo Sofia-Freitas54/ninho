@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+/* Tema do Ninho (Tailwind v4: tokens definidos em CSS) */
+@theme {
+  --color-evergreen: #1f3b2e;
+  --color-moss: #3c5a3a;
+  --color-leaf: #6b8e23;
+  --color-sage: #a3b18a;
+  --color-lime: #c7d5a6;
+  --color-beige: #dcd2b5;
+
+  /* Fonte provisória */
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
