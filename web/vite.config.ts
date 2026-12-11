@@ -12,7 +12,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Pastas montadas no Docker (Windows/macOS) não avisam mudanças: usa polling.
-    watch: process.env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
+    watch:
+      process.env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
     proxy: {
       '/api': {
         target: apiTarget,

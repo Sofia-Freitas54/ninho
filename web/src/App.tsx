@@ -28,9 +28,9 @@ function App() {
   const info = statusInfo[status];
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-beige p-6 text-evergreen">
+    <main className="bg-beige text-evergreen flex min-h-screen flex-col items-center justify-center gap-6 p-6">
       <h1 className="text-6xl font-bold tracking-tight">Ninho</h1>
-      <p className="max-w-md text-center text-lg text-moss">
+      <p className="text-moss max-w-md text-center text-lg">
         O enxoval da sua casa nova, cômodo por cômodo.
       </p>
       <div

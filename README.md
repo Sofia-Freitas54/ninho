@@ -2,62 +2,133 @@
 
 App web para montar o enxoval de casa: itens por cômodo, valor estimado e real, link, prioridade e check de comprado.
 
-Stack: React + TypeScript + Tailwind, Python + FastAPI, PostgreSQL, docker-compose.
-
 Levantamento e plano: https://claude.ai/artifact/Lc7ULtwEdujdYFSsWyg4Pa
 Linear: https://linear.app/fixrfam/project/enxoval-de-casa-35f60c716822
 
-## Como rodar
+## Stack
 
-Pré-requisito: Docker (Docker Desktop no Windows/macOS) aberto e rodando.
+| Parte         | Tecnologias                                                  |
+| ------------- | ------------------------------------------------------------ |
+| Front-end     | **TypeScript** (modo estrito), React, Vite, Tailwind CSS     |
+| API           | Python 3.12, FastAPI, SQLAlchemy 2, Alembic                  |
+| Banco         | PostgreSQL 16                                                |
+| Ambiente      | Docker Compose                                               |
+| Qualidade     | ESLint, Prettier, `tsc` (typecheck), pytest, Ruff            |
 
-1. Copie as variáveis de ambiente:
+## Como rodar (passo a passo no Windows)
 
-   ```bash
-   cp .env.example .env
-   ```
+### 1. Pré-requisitos (só na primeira vez)
 
-   No PowerShell: `Copy-Item .env.example .env`
+- **Docker Desktop**: https://www.docker.com/products/docker-desktop/
+  Depois de instalar, abra o Docker Desktop e espere aparecer "Engine running".
+- **Git**: https://git-scm.com/download/win
 
-2. Suba tudo:
+Você não precisa instalar Python nem Node: tudo roda dentro dos containers.
 
-   ```bash
-   docker compose up --build
-   ```
+### 2. Abrir o terminal na pasta do projeto
 
-3. Acesse:
+Abra o PowerShell e entre na pasta:
 
-   | O quê                   | URL                                  |
-   | ----------------------- | ------------------------------------ |
-   | Front-end (Vite)        | http://localhost:5173                |
-   | API                     | http://localhost:8000                |
-   | Documentação da API     | http://localhost:8000/docs           |
-   | Health check            | http://localhost:8000/api/v1/health  |
+```powershell
+cd "C:\Sofii\My Projects\Ninho"
+```
 
-   O front chama a API pelo proxy do Vite (`/api` → `http://api:8000`).
-   Mudanças no código de `api/` e `web/` recarregam sozinhas.
+### 3. Criar o arquivo `.env` (só na primeira vez)
 
-## Comandos úteis
+```powershell
+Copy-Item .env.example .env
+```
 
-```bash
-# Testes da API
-docker compose exec api pytest
+O `.env` guarda usuário e senha do banco de desenvolvimento. Ele não vai para o git.
 
-# Lint da API
-docker compose exec api ruff check .
+### 4. Subir o projeto
 
-# Lint e formatação do front
-docker compose exec web npm run lint
-docker compose exec web npm run format:check
+```powershell
+docker compose up -d --build
+```
 
-# Parar tudo (o banco fica salvo no volume pgdata)
+Na primeira vez demora alguns minutos (baixa as imagens e instala as dependências).
+Para conferir se os três serviços estão de pé:
+
+```powershell
+docker compose ps
+```
+
+Deve aparecer `ninho-db-1` (healthy), `ninho-api-1` e `ninho-web-1`, todos `Up`.
+
+### 5. Abrir no navegador
+
+| O quê                    | URL                                 |
+| ------------------------ | ----------------------------------- |
+| App (front-end)          | http://localhost:5173               |
+| API                      | http://localhost:8000               |
+| Documentação da API      | http://localhost:8000/docs          |
+| Health check da API      | http://localhost:8000/api/v1/health |
+
+Na página do app, o indicador deve mostrar **"API no ar"**.
+
+Ao editar arquivos em `api/` ou `web/`, a API e a página recarregam sozinhas.
+
+### 6. Ver os logs
+
+```powershell
+docker compose logs -f          # todos os serviços (Ctrl+C para sair)
+docker compose logs -f api      # só a API
+docker compose logs -f web      # só o front
+```
+
+### 7. Parar
+
+```powershell
 docker compose down
 ```
+
+Os dados do banco ficam guardados no volume `pgdata` e voltam na próxima vez que você subir.
+
+Para **apagar também os dados do banco** e começar do zero:
+
+```powershell
+docker compose down -v
+```
+
+## Testes e verificações
+
+Com o projeto rodando (passo 4):
+
+```powershell
+docker compose exec api pytest              # testes da API
+docker compose exec api ruff check .        # lint da API
+docker compose exec web npm run typecheck   # checagem de tipos do TypeScript
+docker compose exec web npm run lint        # ESLint do front
+docker compose exec web npm run format      # formata o front com Prettier
+```
+
+## Problemas comuns
+
+**`failed to connect to the docker API` / `cannot find the file specified`**
+O Docker Desktop está fechado. Abra o Docker Desktop, espere "Engine running" e rode o comando de novo.
+
+**`port is already allocated` / `Bind for 0.0.0.0:5173 failed`**
+Outro programa já usa a porta (5173, 8000 ou 5432; a 5432 costuma ser um PostgreSQL instalado no Windows).
+Feche esse programa, ou veja quem usa a porta com:
+
+```powershell
+Get-NetTCPConnection -LocalPort 5432 | Select-Object OwningProcess
+```
+
+e depois troque a porta da esquerda em `docker-compose.yml` (por exemplo `"5433:5432"`).
+
+**O indicador mostra "API fora do ar"**
+Veja os logs da API com `docker compose logs api`. Se o `.env` estiver faltando, refaça o passo 3.
+
+**Mudei `package.json` ou `pyproject.toml` e nada mudou**
+Dependências novas pedem rebuild: `docker compose up -d --build`.
+No front, se ainda assim faltar pacote: `docker compose down` e depois `docker compose up -d --build --renew-anon-volumes`.
 
 ## Estrutura
 
 ```
 api/   Python 3.12 + FastAPI (app/main.py, app/config.py, tests/)
-web/   React + TypeScript + Vite + Tailwind
+web/   TypeScript + React + Vite + Tailwind (src/)
 docs/  Documentação do projeto
 ```
