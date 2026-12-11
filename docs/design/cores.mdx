@@ -65,44 +65,60 @@ Uso: `bg-background` no fundo da página, `bg-surface` nos cards, `bg-moss text-
   </Card>
 </CardGroup>
 
-## Folha de cores (proposta para o Figma)
+## Cor de erro
 
-Mesma organização da página **Cores** do Fixr: escala da primária, tons neutros de modo claro e escuro, e escalas de erro, alerta e sucesso. As 6 cores oficiais estão marcadas com ★. Os demais tons são **proposta** e podem mudar no Figma.
+| | Nome | Hex | Uso | Contraste |
+| --- | --- | --- | --- | --- |
+| <span style={{display:"inline-block",width:28,height:28,borderRadius:6,background:"#A0452F"}} /> | Terracota | `#A0452F` | Mensagens de erro, campo inválido, botão de excluir, gasto acima do estimado | 6,2:1 sobre branco, 4,1:1 sobre o bege |
 
-### Primária (verde)
+Sobre o bege, use terracota só em texto grande ou ícone. Em texto pequeno, coloque o erro sobre um card branco.
 
-| 50 | 100 | 200 ★ | 300 ★ | 400 | 500 ★ | 600 | 700 ★ | 800 | 900 ★ |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `#F1F4EA` | `#E2E9D2` | `#C7D5A6` Lime | `#A3B18A` Sage | `#86A15A` | `#6B8E23` Leaf | `#557029` | `#3C5A3A` Moss | `#2C4834` | `#1F3B2E` Evergreen |
+## Variáveis no Figma
 
-### Tons: modo claro
+As cores e medidas são **variáveis** no [arquivo do Figma](https://www.figma.com/design/MB6GakPuOAyJTBQXLx8SkG), em três coleções. Os nomes abaixo são os mesmos do Figma.
 
-| Papel | Hex |
+### Primitivos
+
+| Variável | Valor |
 | --- | --- |
-| Background | `#DCD2B5` ★ Beige |
-| Card / superfície | `#FFFFFF` |
-| Borda | `#A3B18A` |
-| Texto | `#1F3B2E` |
-| Texto secundário | `#45584A` (5:1 sobre o bege) |
+| `verde/evergreen` | `#1F3B2E` |
+| `verde/moss` | `#3C5A3A` |
+| `verde/leaf` | `#6B8E23` |
+| `verde/sage` | `#A3B18A` |
+| `verde/lime` | `#C7D5A6` |
+| `neutro/bege` | `#DCD2B5` |
+| `neutro/branco` | `#FFFFFF` |
+| `alerta/terracota` | `#A0452F` |
 
-O **modo escuro** fica para depois do MVP.
+### Cores semânticas
 
-### Erros (terracota)
+Use estas nas telas, não os primitivos: assim, trocar uma cor no futuro muda tudo de uma vez.
 
-| 50 | 200 | 400 | 600 | 800 |
-| --- | --- | --- | --- | --- |
-| `#FBEDE8` | `#F0B9A6` | `#D7714F` | `#B5502F` | `#7E3520` |
+| Grupo | Variáveis |
+| --- | --- |
+| Fundo | `fundo/app`, `fundo/superficie`, `fundo/destaque`, `fundo/acao`, `fundo/forte`, `fundo/sucesso`, `fundo/erro` |
+| Texto | `texto/principal`, `texto/secundario`, `texto/inverso`, `texto/erro` |
+| Borda | `borda/padrao`, `borda/suave` |
+| Ícone | `icone/sucesso` |
 
-O 600 tem 5:1 sobre branco: use em texto sobre cards. Sobre o bege, use o 800.
+### Medidas
 
-### Alertas (mostarda)
+| Espaço | xs | sm | md | lg | xl | 2xl |
+| --- | --- | --- | --- | --- | --- | --- |
+| px | 4 | 8 | 12 | 16 | 20 | 24 |
 
-| 50 | 200 | 400 | 600 | 800 |
-| --- | --- | --- | --- | --- |
-| `#FBF4E2` | `#F1DB9C` | `#E0B444` | `#B98A1C` | `#7A5B12` |
+| Raio | sm | md | lg | xl | pill |
+| --- | --- | --- | --- | --- | --- |
+| px | 9 | 12 | 18 | 20 | 999 |
 
-Texto de alerta sempre no 800; os outros tons são para fundos e ícones.
+## Proposta futura
 
-### Sucesso
+<Note>
+  Estas cores **não estão no Figma**. São uma ideia para quando o app crescer (modo escuro, mais estados).
+</Note>
 
-Como a primária já é verde, sucesso usa a própria primária: **Leaf** (`#6B8E23`) em ícones e **Moss** (`#3C5A3A`) em texto.
+**Escala da primária em 10 tons:** `#F1F4EA`, `#E2E9D2`, `#C7D5A6` (Lime), `#A3B18A` (Sage), `#86A15A`, `#6B8E23` (Leaf), `#557029`, `#3C5A3A` (Moss), `#2C4834`, `#1F3B2E` (Evergreen).
+
+**Alerta em mostarda:** `#FBF4E2`, `#F1DB9C`, `#E0B444`, `#B98A1C`, `#7A5B12`. O texto de alerta usaria sempre o mais escuro.
+
+**Modo escuro:** a definir.
