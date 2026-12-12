@@ -3,6 +3,7 @@ from sqlalchemy import text
 
 from app.config import get_settings
 from app.db import DbSession
+from app.routers import auth
 
 settings = get_settings()
 
@@ -22,4 +23,5 @@ def health_db(db: DbSession) -> dict[str, str]:
     return {"status": "ok", "database": "ok"}
 
 
+api_v1.include_router(auth.router)
 app.include_router(api_v1)

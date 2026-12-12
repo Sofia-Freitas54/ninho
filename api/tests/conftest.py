@@ -74,3 +74,39 @@ def db() -> Session:
         session.close()
         transaction.rollback()
         connection.close()
+
+
+class Outbox:
+    """Caixa de saída em memória que substitui o SMTP nos testes."""
+
+    def __init__(self) -> None:
+        self.sent: list = []
+
+    def send(self, email) -> None:  # noqa: ANN001
+        self.sent.append(email)
+
+    def last_to(self, address: str):  # noqa: ANN201
+        return next(e for e in reversed(self.sent) if e.to == address)
+
+
+@pytest.fixture
+def outbox() -> Outbox:
+    return Outbox()
+
+
+@pytest.fixture
+def client(db: Session, outbox: Outbox):  # noqa: ANN201
+    """Cliente HTTP usando a sessão de teste (desfeita no fim) e a caixa de saída falsa."""
+    from fastapi.testclient import TestClient
+
+    from app.db import get_db
+    from app.email.sender import get_email_sender
+    from app.main import app
+
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_email_sender] = lambda: outbox
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
