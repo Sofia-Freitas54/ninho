@@ -8,10 +8,18 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.email.sender import Email
 from app.email.templates import resend_confirmation_email, welcome_email
-from app.errors import bad_request
+from app.errors import bad_request, forbidden, unauthorized
 from app.models import AuthToken, AuthTokenType, User
+from app.schemas.auth import TokenPairOut
 from app.schemas.user import UserCreate
-from app.security.passwords import generate_temp_password, hash_password, temp_password_expires_at
+from app.security.jwt import create_access_token
+from app.security.passwords import (
+    generate_temp_password,
+    hash_password,
+    is_temp_password_expired,
+    temp_password_expires_at,
+    verify_password,
+)
 from app.security.tokens import hash_token, new_token
 
 CONFIRM_EMAIL_TTL = timedelta(hours=24)
@@ -126,3 +134,85 @@ def resend_confirmation(db: Session, email: str) -> Email | None:
     message = send_confirmation(db, user, first_time=False)
     db.commit()
     return message
+
+
+# Hash de uma senha qualquer, para o login levar o mesmo tempo quando o e-mail não existe
+_DUMMY_HASH = hash_password("senha-que-ninguem-usa-1")
+
+
+def issue_token_pair(db: Session, user: User) -> TokenPairOut:
+    settings = get_settings()
+    refresh = issue_token(
+        db, user, AuthTokenType.REFRESH, timedelta(days=settings.refresh_token_days)
+    )
+    return TokenPairOut(
+        access_token=create_access_token(user.id),
+        refresh_token=refresh,
+        expires_in=settings.access_token_minutes * 60,
+        must_change_password=user.must_change_password,
+    )
+
+
+def login(db: Session, email: str, password: str) -> TokenPairOut:
+    user = get_user_by_email(db, email)
+    if user is None:
+        verify_password(password, _DUMMY_HASH)
+        raise unauthorized("invalid_credentials", "E-mail ou senha incorretos.")
+    if not verify_password(password, user.password_hash):
+        raise unauthorized("invalid_credentials", "E-mail ou senha incorretos.")
+    if user.email_confirmed_at is None:
+        raise forbidden(
+            "email_not_confirmed", "Confirme seu e-mail pelo link que enviamos antes de entrar."
+        )
+    if user.must_change_password and is_temp_password_expired(user.temp_password_expires_at):
+        raise forbidden(
+            "temp_password_expired",
+            "Sua senha provisória expirou. Peça um novo e-mail de confirmação.",
+        )
+    pair = issue_token_pair(db, user)
+    db.commit()
+    return pair
+
+
+def revoke_refresh_tokens(db: Session, user: User) -> None:
+    invalidate_tokens(db, user, AuthTokenType.REFRESH)
+
+
+def refresh(db: Session, refresh_token: str) -> TokenPairOut:
+    """Troca o refresh token por um par novo. O antigo deixa de valer (rotação).
+
+    Se um refresh token já usado aparecer de novo, pode ter sido roubado:
+    todas as sessões da pessoa são encerradas.
+    """
+    invalid = unauthorized("invalid_refresh_token", "Sua sessão expirou. Entre de novo.")
+    found = db.scalar(
+        select(AuthToken).where(
+            AuthToken.token_hash == hash_token(refresh_token),
+            AuthToken.type == AuthTokenType.REFRESH,
+        )
+    )
+    if found is None:
+        raise invalid
+    if found.used_at is not None:
+        revoke_refresh_tokens(db, found.user)
+        db.commit()
+        raise invalid
+    if found.expires_at <= _now():
+        raise invalid
+    found.used_at = _now()
+    pair = issue_token_pair(db, found.user)
+    db.commit()
+    return pair
+
+
+def logout(db: Session, refresh_token: str) -> None:
+    found = db.scalar(
+        select(AuthToken).where(
+            AuthToken.token_hash == hash_token(refresh_token),
+            AuthToken.type == AuthTokenType.REFRESH,
+            AuthToken.used_at.is_(None),
+        )
+    )
+    if found is not None:
+        found.used_at = _now()
+        db.commit()

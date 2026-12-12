@@ -15,3 +15,18 @@ def temp_password_from(email: Email) -> str:
     match = re.search(r"senha provisória: (\S+)", email.text)
     assert match, "senha provisória não encontrada no e-mail"
     return match.group(1)
+
+
+def register_and_confirm(client, outbox, email: str = "ana@exemplo.com", name: str = "Ana") -> str:  # noqa: ANN001
+    """Cadastra, confirma o e-mail e devolve a senha provisória."""
+    client.post("/api/v1/auth/register", json={"name": name, "email": email})
+    message = outbox.last_to(email)
+    response = client.post(
+        "/api/v1/auth/confirm-email", json={"token": token_from(message, "/confirmar-email")}
+    )
+    assert response.status_code == 200
+    return temp_password_from(message)
+
+
+def login(client, email: str, password: str):  # noqa: ANN001, ANN201
+    return client.post("/api/v1/auth/login", json={"email": email, "password": password})

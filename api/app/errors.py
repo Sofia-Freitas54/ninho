@@ -13,3 +13,13 @@ class ApiError(HTTPException):
 
 def bad_request(code: str, message: str) -> ApiError:
     return ApiError(status.HTTP_400_BAD_REQUEST, code, message)
+
+
+def unauthorized(code: str, message: str) -> ApiError:
+    error = ApiError(status.HTTP_401_UNAUTHORIZED, code, message)
+    error.headers = {"WWW-Authenticate": "Bearer"}
+    return error
+
+
+def forbidden(code: str, message: str) -> ApiError:
+    return ApiError(status.HTTP_403_FORBIDDEN, code, message)

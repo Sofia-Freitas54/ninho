@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, status
+from fastapi import APIRouter, BackgroundTasks, Response, status
 
 from app.db import DbSession
 from app.email.sender import EmailSenderDep
@@ -7,8 +7,11 @@ from app.schemas.auth import (
     GENERIC_REGISTER_MESSAGE,
     GENERIC_RESEND_MESSAGE,
     EmailIn,
+    LoginIn,
     MessageOut,
+    RefreshIn,
     TokenIn,
+    TokenPairOut,
 )
 from app.schemas.user import UserCreate
 from app.services import auth as service
@@ -48,3 +51,25 @@ def resend_confirmation(
     if email is not None:
         background.add_task(sender.send, email)
     return MessageOut(message=GENERIC_RESEND_MESSAGE)
+
+
+@router.post("/login", response_model=TokenPairOut)
+def login(data: LoginIn, db: DbSession) -> TokenPairOut:
+    """Entra com e-mail e senha. Devolve token de acesso (15 min) e refresh token (30 dias).
+
+    Se `must_change_password` vier `true`, o site e o app devem abrir a tela de senha nova.
+    """
+    return service.login(db, data.email, data.password)
+
+
+@router.post("/refresh", response_model=TokenPairOut)
+def refresh(data: RefreshIn, db: DbSession) -> TokenPairOut:
+    """Troca o refresh token por um par novo. O refresh token usado deixa de valer."""
+    return service.refresh(db, data.refresh_token)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(data: RefreshIn, db: DbSession) -> Response:
+    """Encerra a sessão: o refresh token deixa de valer."""
+    service.logout(db, data.refresh_token)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

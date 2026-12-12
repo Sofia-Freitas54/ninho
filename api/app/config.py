@@ -1,6 +1,9 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_JWT_SECRET = "dev-inseguro-troque-no-env"
 
 
 class Settings(BaseSettings):
@@ -20,6 +23,20 @@ class Settings(BaseSettings):
     smtp_starttls: bool = False
     mail_from: str = "Ninho <nao-responda@ninho.local>"
     app_url: str = "http://localhost:5173"
+
+    # Login (JWT de acesso curto + refresh token opaco com rotação)
+    jwt_secret: str = DEV_JWT_SECRET
+    jwt_algorithm: str = "HS256"
+    access_token_minutes: int = 15
+    refresh_token_days: int = 30
+
+    @model_validator(mode="after")
+    def _segredo_obrigatorio_fora_do_dev(self) -> "Settings":
+        if self.environment == "production" and (
+            self.jwt_secret == DEV_JWT_SECRET or len(self.jwt_secret) < 32
+        ):
+            raise ValueError("Defina JWT_SECRET com pelo menos 32 caracteres aleatórios.")
+        return self
 
 
 @lru_cache
