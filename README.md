@@ -64,6 +64,7 @@ Deve aparecer `ninho-db-1` (healthy), `ninho-api-1` e `ninho-web-1`, todos `Up`.
 | API                      | http://localhost:8000               |
 | Documentação da API      | http://localhost:8000/docs          |
 | Health check da API      | http://localhost:8000/api/v1/health |
+| Caixa de e-mails (Mailpit) | http://localhost:8025 |
 
 Na página do app, o indicador deve mostrar **"API no ar"**.
 

@@ -33,6 +33,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Caixa de entrada falsa para o desenvolvimento: todo e-mail enviado pela API cai aqui
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025" # caixa de entrada: http://localhost:8025
+      - "1025:1025" # SMTP
 
   web:
     build: ./web
