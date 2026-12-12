@@ -1,7 +1,9 @@
 from fastapi import APIRouter, BackgroundTasks, Response, status
 
 from app.db import DbSession
+from app.deps import CurrentUser
 from app.email.sender import EmailSenderDep
+from app.models import User
 from app.schemas.auth import (
     EMAIL_CONFIRMED_MESSAGE,
     GENERIC_REGISTER_MESSAGE,
@@ -13,7 +15,7 @@ from app.schemas.auth import (
     TokenIn,
     TokenPairOut,
 )
-from app.schemas.user import UserCreate
+from app.schemas.user import UserCreate, UserOut
 from app.services import auth as service
 
 router = APIRouter(prefix="/auth", tags=["autenticação"])
@@ -73,3 +75,9 @@ def logout(data: RefreshIn, db: DbSession) -> Response:
     """Encerra a sessão: o refresh token deixa de valer."""
     service.logout(db, data.refresh_token)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/me", response_model=UserOut)
+def me(user: CurrentUser) -> User:
+    """Dados da pessoa logada. Funciona mesmo antes de trocar a senha provisória."""
+    return user
