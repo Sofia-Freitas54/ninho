@@ -8,10 +8,11 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.email.sender import Email
 from app.email.templates import resend_confirmation_email, welcome_email
+from app.errors import bad_request
 from app.models import AuthToken, AuthTokenType, User
 from app.schemas.user import UserCreate
 from app.security.passwords import generate_temp_password, hash_password, temp_password_expires_at
-from app.security.tokens import new_token
+from app.security.tokens import hash_token, new_token
 
 CONFIRM_EMAIL_TTL = timedelta(hours=24)
 RESET_PASSWORD_TTL = timedelta(hours=1)
@@ -91,3 +92,37 @@ def register(db: Session, data: UserCreate) -> Email | None:
         return None
     db.commit()
     return email
+
+
+def consume_token(db: Session, token: str, token_type: AuthTokenType) -> AuthToken:
+    """Valida um token de uso único e marca como usado. Erros com código claro."""
+    found = db.scalar(
+        select(AuthToken).where(
+            AuthToken.token_hash == hash_token(token), AuthToken.type == token_type
+        )
+    )
+    if found is None:
+        raise bad_request("token_invalid", "Este link não é válido.")
+    if found.used_at is not None:
+        raise bad_request("token_used", "Este link já foi usado.")
+    if found.expires_at <= _now():
+        raise bad_request("token_expired", "Este link expirou. Peça um novo.")
+    found.used_at = _now()
+    return found
+
+
+def confirm_email(db: Session, token: str) -> None:
+    found = consume_token(db, token, AuthTokenType.CONFIRM_EMAIL)
+    if found.user.email_confirmed_at is None:
+        found.user.email_confirmed_at = _now()
+    db.commit()
+
+
+def resend_confirmation(db: Session, email: str) -> Email | None:
+    """Novo link e nova senha provisória, só para conta ainda não confirmada."""
+    user = get_user_by_email(db, email)
+    if user is None or user.email_confirmed_at is not None:
+        return None
+    message = send_confirmation(db, user, first_time=False)
+    db.commit()
+    return message
