@@ -137,6 +137,18 @@ Veja os logs da API com `docker compose logs api`. Se o `.env` estiver faltando,
 Dependências novas pedem rebuild: `docker compose up -d --build`.
 No front, se ainda assim faltar pacote: `docker compose down` e depois `docker compose up -d --build --renew-anon-volumes`.
 
+## Commits
+
+O projeto usa [Conventional Commits](https://www.conventionalcommits.org/pt-br/), no formato `tipo(escopo): descrição no imperativo`, com o card no rodapé:
+
+```
+feat(api): adiciona CRUD de itens
+
+Refs: NIN-9
+```
+
+Os tipos são `feat`, `fix`, `test`, `docs`, `refactor`, `style`, `perf`, `build`, `chore` e `ci`. Os detalhes estão em [CLAUDE.md](CLAUDE.md).
+
 ## Documentação
 
 A documentação completa (design, telas, animações, sprints e modelo de dados) fica em `docs/`, feita com [Mintlify](https://mintlify.com). Para ver no navegador (precisa do Node instalado):
