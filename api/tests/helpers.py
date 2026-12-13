@@ -42,3 +42,11 @@ def change_password(client, access_token: str, current: str, new: str):  # noqa:
         json={"current_password": current, "new_password": new},
         headers=auth(access_token),
     )
+
+
+def active_user(client, outbox, email: str = "ana@exemplo.com", name: str = "Ana") -> dict:  # noqa: ANN001
+    """Conta pronta para usar (confirmada e com senha definitiva). Devolve o header de login."""
+    temp = register_and_confirm(client, outbox, email=email, name=name)
+    first = login(client, email, temp).json()
+    pair = change_password(client, first["access_token"], temp, "casaNova2027").json()
+    return auth(pair["access_token"])
