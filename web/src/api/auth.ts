@@ -1,15 +1,8 @@
 import { apiFetch, type TokenPair } from './client';
 
-export type User = {
-  id: string;
-  name: string;
-  email: string;
-  email_confirmed: boolean;
-  must_change_password: boolean;
-  created_at: string;
-};
+import type { Message, User } from './types';
 
-type Message = { message: string };
+export type { User };
 
 const post = <T>(path: string, body: unknown, auth = false) =>
   apiFetch<T>(`/auth${path}`, { method: 'POST', body, auth });

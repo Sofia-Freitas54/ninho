@@ -48,6 +48,8 @@ services:
     build: ./web
     environment:
       VITE_API_PROXY_TARGET: http://api:8000
+      # npm run gen:api lê o contrato da API por aqui
+      OPENAPI_URL: http://api:8000/openapi.json
       VITE_USE_POLLING: "true"
     ports:
       - "5173:5173"

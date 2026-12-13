@@ -11,13 +11,9 @@
 export const API_PREFIX = '/api/v1';
 const REFRESH_KEY = 'ninho.refreshToken';
 
-export type TokenPair = {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  expires_in: number;
-  must_change_password: boolean;
-};
+import type { TokenPair } from './types';
+
+export type { TokenPair };
 
 export type SessionEvent = 'logged-out' | 'password-change-required' | 'tokens-changed';
 type Listener = (event: SessionEvent) => void;

@@ -137,6 +137,16 @@ Veja os logs da API com `docker compose logs api`. Se o `.env` estiver faltando,
 Dependências novas pedem rebuild: `docker compose up -d --build`.
 No front, se ainda assim faltar pacote: `docker compose down` e depois `docker compose up -d --build --renew-anon-volumes`.
 
+## Tipos da API no site
+
+Os tipos TypeScript do site saem do OpenAPI da API, para o site e o futuro app usarem o mesmo contrato. Depois de mudar uma rota ou um schema da API, com tudo no ar:
+
+```powershell
+docker compose exec web npm run gen:api
+```
+
+Isso atualiza `web/src/api/openapi.json` e `web/src/api/schema.d.ts` (não edite à mão). Use os tipos por `web/src/api/types.ts`. O CI falha se o contrato estiver desatualizado.
+
 ## Commits
 
 O projeto usa [Conventional Commits](https://www.conventionalcommits.org/pt-br/), no formato `tipo(escopo): descrição no imperativo`, com o card no rodapé:
