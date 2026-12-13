@@ -5,7 +5,7 @@ from sqlalchemy import text
 from app.config import get_settings
 from app.db import DbSession
 from app.logging_config import setup_logging
-from app.routers import auth, rooms
+from app.routers import auth, items, rooms
 
 settings = get_settings()
 setup_logging()
@@ -37,4 +37,5 @@ def health_db(db: DbSession) -> dict[str, str]:
 
 api_v1.include_router(auth.router)
 api_v1.include_router(rooms.router)
+api_v1.include_router(items.router)
 app.include_router(api_v1)
