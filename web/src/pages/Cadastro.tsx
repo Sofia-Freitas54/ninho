@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
@@ -12,14 +11,17 @@ import { Button } from '../components/Button';
 import { Notice } from '../components/Notice';
 import { TextField } from '../components/TextField';
 import { TextLink } from '../components/TextLink';
-import { Toast } from '../components/Toast';
 import { cadastroSchema, type CadastroForm } from '../lib/validation';
+import { useToast } from '../toast/ToastContext';
+import { useNotifiedMutation } from '../toast/useNotifiedMutation';
 
 export default function Cadastro() {
   const navigate = useNavigate();
   const form = useForm<CadastroForm>({ resolver: zodResolver(cadastroSchema) });
-  const register = useMutation({
+  const register = useNotifiedMutation({
     mutationFn: authApi.register,
+    success: 'Conta criada. Confira seu e-mail.',
+    errorToast: false,
     onSuccess: (_data, values) =>
       navigate('/confirme-seu-email', { state: { email: values.email } }),
   });
@@ -27,21 +29,31 @@ export default function Cadastro() {
   const submit = form.handleSubmit((values) => register.mutate(cadastroSchema.parse(values)));
   const { errors } = form.formState;
 
-  // E-mail que já tem conta: avisa e leva para recuperar a senha (em 4 s ou no botão)
-  const [existing, setExisting] = useState<string | null>(null);
-  const goToRecover = (email: string) => navigate('/esqueci-senha', { state: { email } });
+  // E-mail que já tem conta: avisa e leva para recuperar a senha (em 4 s ou no botão).
+  // Fechar o aviso cancela o redirecionamento.
+  const toast = useToast();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     const error = register.error;
-    if (error instanceof ApiError && error.code === 'email_already_registered') {
-      setExisting(register.variables?.email ?? null);
-    }
-  }, [register.error, register.variables]);
-  useEffect(() => {
-    if (existing === null) return;
-    const timer = setTimeout(() => goToRecover(existing), 4000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [existing]);
+    if (!(error instanceof ApiError && error.code === 'email_already_registered')) return;
+    const email = register.variables?.email ?? '';
+    const go = () => {
+      clearTimeout(timer.current);
+      navigate('/esqueci-senha', { state: { email } });
+    };
+    const id = toast.show({
+      tone: 'info',
+      message: 'Já existe uma conta com este e-mail. Vamos te levar para recuperar a senha.',
+      action: { label: 'Recuperar senha', onClick: go },
+      duration: 6000,
+      onClose: () => clearTimeout(timer.current),
+    });
+    timer.current = setTimeout(() => {
+      toast.dismiss(id);
+      go();
+    }, 4000);
+    return () => clearTimeout(timer.current);
+  }, [register.error, register.variables, navigate, toast]);
   const showError =
     register.isError &&
     !(register.error instanceof ApiError && register.error.code === 'email_already_registered');
@@ -76,14 +88,6 @@ export default function Cadastro() {
           </p>
         </FormFooter>
       </form>
-      {existing !== null && (
-        <Toast
-          action={{ label: 'Recuperar senha', onClick: () => goToRecover(existing) }}
-          onClose={() => setExisting(null)}
-        >
-          Já existe uma conta com este e-mail. Vamos te levar para recuperar a senha.
-        </Toast>
-      )}
     </AuthLayout>
   );
 }
