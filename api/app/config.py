@@ -30,6 +30,15 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 30
 
+    # Endereços que podem chamar a API pelo navegador (separados por vírgula).
+    # Vazio = só o APP_URL.
+    cors_origins: str = ""
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        origins = [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+        return origins or [self.app_url.rstrip("/")]
+
     @model_validator(mode="after")
     def _segredo_obrigatorio_fora_do_dev(self) -> "Settings":
         if self.environment == "production" and (

@@ -89,6 +89,13 @@ class Outbox:
         return next(e for e in reversed(self.sent) if e.to == address)
 
 
+@pytest.fixture(autouse=True)
+def _reset_rate_limit() -> None:
+    from app.security.rate_limit import limiter
+
+    limiter.reset()
+
+
 @pytest.fixture
 def outbox() -> Outbox:
     return Outbox()

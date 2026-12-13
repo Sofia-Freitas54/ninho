@@ -1,8 +1,9 @@
-from fastapi import APIRouter, BackgroundTasks, Response, status
+from fastapi import APIRouter, BackgroundTasks, Request, Response, status
 
 from app.db import DbSession
 from app.deps import CurrentUser
 from app.email.sender import EmailSenderDep
+from app.errors import ApiError
 from app.models import User
 from app.schemas.auth import (
     EMAIL_CONFIRMED_MESSAGE,
@@ -20,19 +21,39 @@ from app.schemas.auth import (
     TokenPairOut,
 )
 from app.schemas.user import UserCreate, UserOut
+from app.security.rate_limit import (
+    EMAIL_ACTIONS_PER_EMAIL,
+    EMAIL_ACTIONS_PER_IP,
+    LOGIN_FAILURES_PER_EMAIL,
+    LOGIN_FAILURES_PER_IP,
+    client_ip,
+    limiter,
+    too_many_requests,
+)
 from app.services import auth as service
 
 router = APIRouter(prefix="/auth", tags=["autenticação"])
 
 
+def _limit_email_action(action: str, request: Request, email: str) -> None:
+    """Cadastro, reenviar e esqueci a senha mandam e-mail: limita por e-mail e por IP."""
+    limiter.check_and_add(f"{action}:ip:{client_ip(request)}", *EMAIL_ACTIONS_PER_IP)
+    limiter.check_and_add(f"{action}:email:{email}", *EMAIL_ACTIONS_PER_EMAIL)
+
+
 @router.post("/register", status_code=status.HTTP_202_ACCEPTED, response_model=MessageOut)
 def register(
-    data: UserCreate, db: DbSession, sender: EmailSenderDep, background: BackgroundTasks
+    data: UserCreate,
+    request: Request,
+    db: DbSession,
+    sender: EmailSenderDep,
+    background: BackgroundTasks,
 ) -> MessageOut:
     """Cria a conta com nome e e-mail e envia o link de confirmação com a senha provisória.
 
     A resposta é sempre a mesma, exista ou não o e-mail, para não revelar quem tem conta.
     """
+    _limit_email_action("register", request, data.email)
     email = service.register(db, data)
     if email is not None:
         background.add_task(sender.send, email)
@@ -50,9 +71,14 @@ def confirm_email(data: TokenIn, db: DbSession) -> MessageOut:
     "/resend-confirmation", status_code=status.HTTP_202_ACCEPTED, response_model=MessageOut
 )
 def resend_confirmation(
-    data: EmailIn, db: DbSession, sender: EmailSenderDep, background: BackgroundTasks
+    data: EmailIn,
+    request: Request,
+    db: DbSession,
+    sender: EmailSenderDep,
+    background: BackgroundTasks,
 ) -> MessageOut:
     """Gera link e senha provisória novos e reenvia. Os anteriores deixam de valer."""
+    _limit_email_action("resend", request, data.email)
     email = service.resend_confirmation(db, data.email)
     if email is not None:
         background.add_task(sender.send, email)
@@ -60,12 +86,27 @@ def resend_confirmation(
 
 
 @router.post("/login", response_model=TokenPairOut)
-def login(data: LoginIn, db: DbSession) -> TokenPairOut:
+def login(data: LoginIn, request: Request, db: DbSession) -> TokenPairOut:
     """Entra com e-mail e senha. Devolve token de acesso (15 min) e refresh token (30 dias).
 
     Se `must_change_password` vier `true`, o site e o app devem abrir a tela de senha nova.
+    Depois de 5 senhas erradas em 1 minuto, responde 429 até a janela passar.
     """
-    return service.login(db, data.email, data.password)
+    keys = (
+        (f"login-falha:email:{data.email}", LOGIN_FAILURES_PER_EMAIL),
+        (f"login-falha:ip:{client_ip(request)}", LOGIN_FAILURES_PER_IP),
+    )
+    for key, (limit, window) in keys:
+        wait = limiter.retry_after(key, limit, window)
+        if wait is not None:
+            raise too_many_requests(wait)
+    try:
+        return service.login(db, data.email, data.password)
+    except ApiError as error:
+        if error.detail["code"] == "invalid_credentials":
+            for key, (_, window) in keys:
+                limiter.add(key, window)
+        raise
 
 
 @router.post("/refresh", response_model=TokenPairOut)
@@ -106,9 +147,14 @@ def change_password(
 
 @router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED, response_model=MessageOut)
 def forgot_password(
-    data: EmailIn, db: DbSession, sender: EmailSenderDep, background: BackgroundTasks
+    data: EmailIn,
+    request: Request,
+    db: DbSession,
+    sender: EmailSenderDep,
+    background: BackgroundTasks,
 ) -> MessageOut:
     """Manda por e-mail um link para criar uma senha nova (vale 1 hora). Resposta genérica."""
+    _limit_email_action("forgot", request, data.email)
     email = service.forgot_password(db, data.email)
     if email is not None:
         background.add_task(sender.send, email)

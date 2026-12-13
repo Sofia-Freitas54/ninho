@@ -1,13 +1,25 @@
 from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.config import get_settings
 from app.db import DbSession
+from app.logging_config import setup_logging
 from app.routers import auth
 
 settings = get_settings()
+setup_logging()
 
 app = FastAPI(title=settings.app_name)
+
+# Só o site do Ninho pode chamar a API pelo navegador
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 api_v1 = APIRouter(prefix="/api/v1")
 
