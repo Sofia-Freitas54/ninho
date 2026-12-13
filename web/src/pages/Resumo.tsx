@@ -1,3 +1,4 @@
+import { Card } from '../components/Card';
 import { PageHeader } from '../layout/AppLayout';
 
 export default function Resumo() {
@@ -5,11 +6,11 @@ export default function Resumo() {
     <>
       <PageHeader title="Resumo" />
       <div className="px-5 lg:px-10">
-        <div className="bg-surface rounded-[20px] p-6">
+        <Card>
           <p className="text-moss">
             Os totais por cômodo e o progresso do enxoval chegam em breve.
           </p>
-        </div>
+        </Card>
       </div>
     </>
   );
