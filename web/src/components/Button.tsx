@@ -5,7 +5,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 export type ButtonSize = 'lg' | 'md' | 'sm';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-moss text-white hover:bg-[#33502f] disabled:opacity-60',
+  primary:
+    'bg-moss text-white hover:bg-[#33502f] hover:shadow-[0_6px_16px_rgba(60,90,58,0.25)] disabled:opacity-60 disabled:shadow-none',
   secondary:
     'bg-surface text-evergreen border-[1.5px] border-sage hover:bg-lime/40 disabled:opacity-60',
   danger: 'bg-terracota text-white hover:bg-[#8a3a27] disabled:opacity-60',
@@ -25,7 +26,7 @@ function buttonClasses({
   block = true,
   className = '',
 }: { variant?: ButtonVariant; size?: ButtonSize; block?: boolean; className?: string } = {}) {
-  return `focus-visible:outline-moss inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed ${
+  return `focus-visible:outline-moss inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150 active:scale-[0.98] disabled:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed ${
     block ? 'w-full' : ''
   } ${SIZES[size]} ${VARIANTS[variant]} ${className}`;
 }
@@ -109,7 +110,7 @@ export function IconButton({
       type={type}
       aria-label={label}
       title={label}
-      className={`text-moss hover:bg-background focus-visible:outline-moss inline-flex shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`text-moss hover:bg-background focus-visible:outline-moss inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 focus-visible:outline-2 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 ${
         size === 'md' ? 'size-10' : 'size-8'
       } ${className}`}
       {...rest}
