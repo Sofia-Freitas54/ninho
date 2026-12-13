@@ -14,6 +14,7 @@ import { StoreLink, StoreName } from '../components/StoreLink';
 import { useItems, useRooms } from '../enxoval/queries';
 import { PageHeader } from '../layout/AppLayout';
 import { brl, dateBR, sumMoney } from '../lib/format';
+import { roomIcon } from '../lib/roomIcon';
 
 type Status = 'todos' | 'pendentes' | 'comprados' | 'ja-temos';
 const STATUS: { value: Status; label: string }[] = [
@@ -45,6 +46,7 @@ const estimatedTotal = (item: Item) =>
 export default function Itens() {
   const { user } = useAuth();
   const [search, setSearch] = useSearchParams();
+  const location = useLocation();
   const rooms = useRooms();
   const items = useItems();
 
@@ -91,6 +93,14 @@ export default function Itens() {
               <span className="sr-only">(mostrar todos os cômodos)</span>
             </Link>
           )}
+          <ButtonLink
+            to={{ pathname: '/itens/novo', search: roomFilter ? `?comodo=${roomFilter}` : '' }}
+            state={{ from: location.search }}
+            icon={<IconPlus className="size-5" />}
+            className="ml-auto hidden lg:inline-flex"
+          >
+            Novo item
+          </ButtonLink>
         </div>
 
         {loading ? (
@@ -164,12 +174,20 @@ function useItemLink() {
   return (item: Item) => ({ pathname: `/itens/${item.id}`, state: { from: search } });
 }
 
+function RoomIcon({ name }: { name: string }) {
+  const Icon = roomIcon(name);
+  return <Icon className="text-moss size-5" />;
+}
+
 function RoomCard({ room, items }: { room: Room; items: Item[] }) {
   const itemLink = useItemLink();
   return (
-    <Card as="section" padding="md" aria-label={room.name}>
+    <Card as="section" padding="md" aria-label={room.name} interactive>
       <header className="flex items-center justify-between px-1 pb-2">
-        <h2 className="text-lg font-bold">{room.name}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <RoomIcon name={room.name} />
+          {room.name}
+        </h2>
         <span className="text-moss text-sm tabular-nums">
           {room.purchased_count + room.owned_count}/{room.item_count}
         </span>
@@ -179,7 +197,10 @@ function RoomCard({ room, items }: { room: Room; items: Item[] }) {
       ) : (
         <ul className="divide-beige divide-y">
           {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 py-3">
+            <li
+              key={item.id}
+              className="hover:bg-background/60 -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors duration-150"
+            >
               <ItemCheckbox checked={item.purchased} owned={item.already_owned} name={item.name} />
               <div className="min-w-0 flex-1">
                 <Link
@@ -241,7 +262,7 @@ function ItemsTable({ items, rooms }: { items: Item[]; rooms: Room[] }) {
         </thead>
         <tbody className="divide-beige divide-y">
           {sorted.map((item) => (
-            <tr key={item.id} className="hover:bg-background/60">
+            <tr key={item.id} className="hover:bg-background/70 transition-colors duration-150">
               <td className="py-3 pr-3 pl-6">
                 <div className="flex items-center gap-3">
                   <ItemCheckbox
