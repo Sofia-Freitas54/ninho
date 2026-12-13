@@ -25,22 +25,27 @@ def list_rooms(db: Session, user: User) -> list[RoomOut]:
             Item.room_id,
             func.count().label("item_count"),
             func.count(case((Item.purchased, 1))).label("purchased_count"),
+            func.count(case((Item.already_owned, 1))).label("owned_count"),
         )
         .where(Item.user_id == user.id)
         .group_by(Item.room_id)
         .subquery()
     )
     rows = db.execute(
-        select(Room, counts.c.item_count, counts.c.purchased_count)
+        select(Room, counts.c.item_count, counts.c.purchased_count, counts.c.owned_count)
         .outerjoin(counts, counts.c.room_id == Room.id)
         .where(Room.user_id == user.id)
         .order_by(Room.position, Room.created_at)
     ).all()
     return [
         RoomOut.model_validate(room).model_copy(
-            update={"item_count": total or 0, "purchased_count": purchased or 0}
+            update={
+                "item_count": total or 0,
+                "purchased_count": purchased or 0,
+                "owned_count": owned or 0,
+            }
         )
-        for room, total, purchased in rows
+        for room, total, purchased, owned in rows
     ]
 
 

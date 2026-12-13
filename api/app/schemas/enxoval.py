@@ -50,6 +50,7 @@ class RoomOut(BaseModel):
     position: int
     item_count: int = 0
     purchased_count: int = 0
+    owned_count: int = 0
     created_at: datetime
     updated_at: datetime
 
@@ -71,6 +72,7 @@ class ItemBase(BaseModel):
     priority: Priority = Priority.MEDIA
     purchased: bool = False
     purchased_at: date | None = None
+    already_owned: bool = False
     planned_date: date | None = None
     notes: Annotated[str | None, Field(max_length=2000)] = None
 
@@ -92,6 +94,7 @@ class ItemUpdate(BaseModel):
     priority: Priority | None = None
     purchased: bool | None = None
     purchased_at: date | None = None
+    already_owned: bool | None = None
     planned_date: date | None = None
     notes: Annotated[str | None, Field(max_length=2000)] = None
 
@@ -109,6 +112,7 @@ class ItemOut(BaseModel):
     priority: Priority
     purchased: bool
     purchased_at: date | None
+    already_owned: bool
     planned_date: date | None
     notes: str | None
     position: int
