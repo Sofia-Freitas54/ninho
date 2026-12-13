@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,7 +16,10 @@ class Settings(BaseSettings):
     environment: str = "development"
     database_url: str = "postgresql+psycopg://ninho:ninho@localhost:5432/ninho"
 
-    # E-mail
+    # E-mail: "smtp" (Mailpit no desenvolvimento e nos testes) ou "resend" (entrega de verdade)
+    email_backend: Literal["smtp", "resend"] = "smtp"
+    resend_api_key: str = ""
+    resend_api_url: str = "https://api.resend.com/emails"
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     smtp_user: str = ""
@@ -45,6 +49,15 @@ class Settings(BaseSettings):
             self.jwt_secret == DEV_JWT_SECRET or len(self.jwt_secret) < 32
         ):
             raise ValueError("Defina JWT_SECRET com pelo menos 32 caracteres aleatórios.")
+        return self
+
+    @model_validator(mode="after")
+    def _chave_do_resend(self) -> "Settings":
+        if self.email_backend == "resend" and not self.resend_api_key.strip():
+            raise ValueError(
+                "EMAIL_BACKEND=resend precisa de RESEND_API_KEY no .env. "
+                "Crie a chave em https://resend.com/api-keys ou volte para EMAIL_BACKEND=smtp."
+            )
         return self
 
 

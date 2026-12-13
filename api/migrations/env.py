@@ -9,7 +9,8 @@ from app.db import Base
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Sem desligar os loggers que já existem (ex.: os da API nos testes)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Usa a URL passada por quem chamou (ex.: testes) ou a do .env
 if not config.get_main_option("sqlalchemy.url"):

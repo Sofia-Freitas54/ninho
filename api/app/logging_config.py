@@ -8,6 +8,8 @@ import logging
 import re
 
 _PATTERNS = [
+    # Chave da API do Resend
+    (re.compile(r"\bre_[A-Za-z0-9_]{8,}"), "re_***"),
     (re.compile(r"(token=)[^&\s\"']+", re.IGNORECASE), r"\1***"),
     (re.compile(r"(Bearer\s+)[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE), r"\1***"),
     (

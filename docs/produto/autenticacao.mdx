@@ -72,3 +72,27 @@ Os erros vêm como `{"detail": {"code": "...", "message": "..."}}`. A `message` 
 ## E-mails em desenvolvimento
 
 Todos os e-mails caem no **Mailpit**: http://localhost:8025.
+
+## E-mail em produção (Resend)
+
+Em desenvolvimento os e-mails caem no Mailpit. Para chegarem de verdade na caixa da pessoa, a API usa o [Resend](https://resend.com) pela API HTTP.
+
+1. Crie uma conta em https://resend.com.
+2. Em **API Keys**, crie uma chave com permissão **Sending access** (só envio).
+3. No seu `.env` local (nunca no git), coloque:
+
+   ```bash
+   EMAIL_BACKEND=resend
+   RESEND_API_KEY=re_sua_chave_aqui
+   MAIL_FROM=Ninho <onboarding@resend.dev>
+   ```
+
+4. Reinicie a API: `docker compose up -d api`.
+
+Se `EMAIL_BACKEND=resend` estiver sem chave, a API não sobe e mostra o motivo no log.
+
+<Warning>
+Sem domínio verificado, o Resend só entrega para o **e-mail da própria conta do Resend**, com o remetente `onboarding@resend.dev`. Para mandar para qualquer pessoa, verifique um domínio em **Domains** no Resend (ele mostra os registros DNS de SPF e DKIM para colar no seu provedor de domínio) e troque o `MAIL_FROM` para um endereço desse domínio, por exemplo `Ninho <nao-responda@seudominio.com.br>`.
+</Warning>
+
+Se o Resend recusar um envio, a rota responde normalmente e a falha fica no log da API (`docker compose logs api`), sem a chave e sem o conteúdo do e-mail.
