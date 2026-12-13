@@ -47,7 +47,7 @@ jobs:
       - run: pytest -q
 
   web:
-    name: Web (typecheck + lint + prettier)
+    name: Web (typecheck + lint + prettier + vitest)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -63,3 +63,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - run: npm test
