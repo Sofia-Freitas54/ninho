@@ -13,6 +13,7 @@ import { Notice } from '../components/Notice';
 import { ResendConfirmation } from '../components/ResendConfirmation';
 import { TextField } from '../components/TextField';
 import { TextLink } from '../components/TextLink';
+import { tempPasswordMemory } from '../lib/password';
 import { entrarSchema, type EntrarForm } from '../lib/validation';
 
 type LocationState = { from?: string; email?: string; message?: string } | null;
@@ -28,7 +29,8 @@ export default function Entrar() {
 
   const login = useMutation({
     mutationFn: authApi.login,
-    onSuccess: async (pair) => {
+    onSuccess: async (pair, values) => {
+      if (pair.must_change_password) tempPasswordMemory.set(values.password);
       await startSession(pair);
       const destino = pair.must_change_password ? '/criar-senha' : (state?.from ?? '/');
       navigate(destino, { replace: true });
