@@ -10,7 +10,7 @@ Todas as rotas ficam em `/api/v1`, exigem login (`Authorization: Bearer <access_
 
 | Rota | O que faz |
 | --- | --- |
-| `GET /rooms` | Lista na ordem, com `item_count` e `purchased_count`. No primeiro acesso cria a lista inicial: Cozinha, Sala, Quarto, Banheiro, Área de serviço |
+| `GET /rooms` | Lista na ordem, com `item_count`, `purchased_count` e `owned_count` (itens que já temos). No primeiro acesso cria a lista inicial: Cozinha, Sala, Quarto, Banheiro, Área de serviço |
 | `POST /rooms` | Cria no fim da lista. Nome único na conta, sem diferenciar maiúsculas (`409 room_name_taken`) |
 | `PATCH /rooms/{id}` | Renomeia ou troca o ícone |
 | `PUT /rooms/order` | `{"ids": [...]}` com **todos** os cômodos na ordem nova (`400 invalid_order`) |
@@ -32,8 +32,18 @@ Todas as rotas ficam em `/api/v1`, exigem login (`Authorization: Bearer <access_
 | --- | --- |
 | `room_id` | só de um cômodo |
 | `purchased` | `true` comprados, `false` pendentes |
+| `already_owned` | `true` só os itens que já temos |
 | `priority` | `alta`, `media`, `baixa`; repita para várias: `?priority=alta&priority=media` |
 | `q` | busca no nome, sem diferenciar maiúsculas |
 | `sort` | `position` (padrão), `name`, `priority`, `estimated_price`, `planned_date`, `created_at`; `-` na frente inverte. Sem valor vai para o fim |
+
+### Itens que já temos
+
+`already_owned: true` marca um item que a casa já tem (o sofá que veio da casa antiga, as panelas de presente).
+
+- Conta como **pronto** no progresso, mas fica **fora do gasto**: não tem valor pago nem data de compra.
+- Comprado e "já temos" se excluem. Marcar "já temos" desmarca comprado e limpa `paid_price` e `purchased_at`; marcar comprado tira o "já temos".
+- Enviar os dois como `true` no mesmo pedido dá `400 owned_and_purchased`.
+- No site, o pop-up de item tem a chave "Já temos este item", que esconde valor estimado, data prevista, link e prioridade. Na lista, o item ganha a caixinha Sage, o selo "Já temos" e um filtro próprio.
 
 Valores em dinheiro vão e voltam como texto com duas casas (`"459.90"`), para não perder centavos.
