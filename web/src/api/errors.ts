@@ -14,6 +14,7 @@ const MESSAGES: Record<string, string> = {
   token_expired: 'Este link expirou. Peça um novo.',
   invalid_current_password: 'A senha atual está incorreta.',
   validation_error: 'Confira os dados informados.',
+  email_already_registered: 'Já existe uma conta com este e-mail.',
 };
 
 export function retryText(seconds: number): string {

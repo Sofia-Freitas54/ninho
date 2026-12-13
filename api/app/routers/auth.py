@@ -41,7 +41,12 @@ def _limit_email_action(action: str, request: Request, email: str) -> None:
     limiter.check_and_add(f"{action}:email:{email}", *EMAIL_ACTIONS_PER_EMAIL)
 
 
-@router.post("/register", status_code=status.HTTP_202_ACCEPTED, response_model=MessageOut)
+@router.post(
+    "/register",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=MessageOut,
+    responses={409: {"description": "`email_already_registered`: o e-mail já tem conta"}},
+)
 def register(
     data: UserCreate,
     request: Request,
@@ -51,12 +56,12 @@ def register(
 ) -> MessageOut:
     """Cria a conta com nome e e-mail e envia o link de confirmação com a senha provisória.
 
-    A resposta é sempre a mesma, exista ou não o e-mail, para não revelar quem tem conta.
+    E-mail novo ou ainda não confirmado: 202 (manda ou reenvia o link). E-mail com conta
+    confirmada: 409 `email_already_registered`.
     """
     _limit_email_action("register", request, data.email)
     email = service.register(db, data)
-    if email is not None:
-        background.add_task(sender.send, email)
+    background.add_task(sender.send, email)
     return MessageOut(message=GENERIC_REGISTER_MESSAGE)
 
 

@@ -48,7 +48,8 @@ export interface paths {
          * Register
          * @description Cria a conta com nome e e-mail e envia o link de confirmação com a senha provisória.
          *
-         *     A resposta é sempre a mesma, exista ou não o e-mail, para não revelar quem tem conta.
+         *     E-mail novo ou ainda não confirmado: 202 (manda ou reenvia o link). E-mail com conta
+         *     confirmada: 409 `email_already_registered`.
          */
         post: operations["register_api_v1_auth_register_post"];
         delete?: never;
@@ -724,6 +725,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MessageOut"];
                 };
+            };
+            /** @description `email_already_registered`: o e-mail já tem conta */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

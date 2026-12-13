@@ -13,7 +13,7 @@ from app.email.templates import (
     reset_password_email,
     welcome_email,
 )
-from app.errors import bad_request, forbidden, unauthorized
+from app.errors import bad_request, conflict, forbidden, unauthorized
 from app.models import AuthToken, AuthTokenType, User
 from app.schemas.auth import TokenPairOut
 from app.schemas.user import UserCreate
@@ -87,12 +87,14 @@ def send_confirmation(db: Session, user: User, *, first_time: bool) -> Email:
     )
 
 
-def register(db: Session, data: UserCreate) -> Email | None:
-    """Cadastro. Devolve o e-mail a enviar, ou None quando não há nada a fazer.
+def register(db: Session, data: UserCreate) -> Email:
+    """Cadastro. Devolve o e-mail a enviar.
 
     - E-mail novo: cria a conta não confirmada e manda boas-vindas.
     - Já existe e não confirmou: reenvia link e senha provisória novos.
-    - Já confirmado: não faz nada (a resposta da rota é a mesma nos três casos).
+    - Já confirmado: 409 `email_already_registered`, para o site levar a pessoa a
+      recuperar a senha. (Decisão de produto: isso revela que o e-mail tem conta; o limite
+      de tentativas por e-mail e por IP continua valendo.)
     """
     user = get_user_by_email(db, data.email)
     if user is None:
@@ -103,7 +105,7 @@ def register(db: Session, data: UserCreate) -> Email | None:
     elif user.email_confirmed_at is None:
         email = send_confirmation(db, user, first_time=False)
     else:
-        return None
+        raise conflict("email_already_registered", "Já existe uma conta com este e-mail.")
     db.commit()
     return email
 

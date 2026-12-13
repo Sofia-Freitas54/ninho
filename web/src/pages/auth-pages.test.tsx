@@ -1,6 +1,6 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { session } from '../api/client';
 import { json, mockApi, renderApp, TOKENS, USER } from '../test/utils';
@@ -144,5 +144,82 @@ describe('Entrar', () => {
 
     expect(await screen.findByText(/Pronto!/)).toBeInTheDocument();
     expect(calls.at(-1)?.body).toEqual({ email: 'ana@exemplo.com' });
+  });
+});
+
+describe('Cadastro com e-mail que já tem conta', () => {
+  function jaExiste() {
+    return mockApi({
+      'POST /auth/register': () =>
+        json(
+          {
+            detail: {
+              code: 'email_already_registered',
+              message: 'Já existe uma conta com este e-mail.',
+            },
+          },
+          409,
+        ),
+    });
+  }
+
+  async function cadastrar() {
+    await userEvent.type(await screen.findByLabelText('Nome'), 'Ana');
+    await userEvent.type(screen.getByLabelText('E-mail'), 'Ana@Exemplo.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+  }
+
+  it('mostra o aviso e leva para recuperar a senha com o e-mail preenchido', async () => {
+    jaExiste();
+    const { router } = renderApp('/cadastro');
+    await cadastrar();
+
+    const toast = await screen.findByRole('status');
+    expect(toast).toHaveTextContent('Já existe uma conta com este e-mail.');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.click(within(toast).getByRole('button', { name: 'Recuperar senha' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/esqueci-senha'));
+    expect(await screen.findByLabelText('E-mail')).toHaveValue('ana@exemplo.com');
+  });
+
+  it('vai sozinho depois de 4 segundos', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      jaExiste();
+      const { router } = renderApp('/cadastro');
+      await cadastrar();
+      await screen.findByText(/Vamos te levar para recuperar a senha/);
+      expect(router.state.location.pathname).toBe('/cadastro');
+
+      await act(() => vi.advanceTimersByTimeAsync(4000));
+
+      expect(router.state.location.pathname).toBe('/esqueci-senha');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('fechar o aviso cancela o redirecionamento', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      jaExiste();
+      const { router } = renderApp('/cadastro');
+      await cadastrar();
+      await userEvent.click(await screen.findByRole('button', { name: 'Fechar aviso' }));
+      await act(() => vi.advanceTimersByTimeAsync(5000));
+      expect(router.state.location.pathname).toBe('/cadastro');
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('Esqueci a senha', () => {
+  it('aceita o e-mail pela URL', async () => {
+    renderApp('/esqueci-senha?email=bia@exemplo.com');
+    expect(await screen.findByLabelText('E-mail')).toHaveValue('bia@exemplo.com');
   });
 });

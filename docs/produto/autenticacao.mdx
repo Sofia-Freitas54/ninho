@@ -24,7 +24,7 @@ sequenceDiagram
 
 | Rota | O que faz |
 | --- | --- |
-| `POST /register` | Cria a conta com `name` e `email`. Manda link (24 h) e senha provisória (48 h). Resposta sempre igual. |
+| `POST /register` | Cria a conta com `name` e `email`. Manda link (24 h) e senha provisória (48 h). Conta ainda não confirmada: reenvia (202). Conta já confirmada: `409 email_already_registered`. |
 | `POST /confirm-email` | Confirma o e-mail com o `token` do link. Uso único. |
 | `POST /resend-confirmation` | Link e senha provisória novos; os anteriores deixam de valer. |
 | `POST /login` | Devolve `access_token` (15 min), `refresh_token` (30 dias) e `must_change_password`. |
@@ -67,6 +67,7 @@ Os erros vêm como `{"detail": {"code": "...", "message": "..."}}`. A `message` 
 | `token_invalid` / `token_used` / `token_expired` | 400 | Link de confirmação ou redefinição |
 | `invalid_current_password` | 400 | Senha atual errada na troca |
 | `weak_password` | 400 | Senha nova fora das regras; vem com a lista `problems` |
+| `email_already_registered` | 409 | Cadastro com e-mail que já tem conta (o site leva para recuperar a senha) |
 | `too_many_requests` | 429 | Muitas tentativas |
 
 ## E-mails em desenvolvimento

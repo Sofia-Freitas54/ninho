@@ -55,7 +55,7 @@
           "autenticação"
         ],
         "summary": "Register",
-        "description": "Cria a conta com nome e e-mail e envia o link de confirmação com a senha provisória.\n\nA resposta é sempre a mesma, exista ou não o e-mail, para não revelar quem tem conta.",
+        "description": "Cria a conta com nome e e-mail e envia o link de confirmação com a senha provisória.\n\nE-mail novo ou ainda não confirmado: 202 (manda ou reenvia o link). E-mail com conta\nconfirmada: 409 `email_already_registered`.",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
@@ -77,6 +77,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "`email_already_registered`: o e-mail já tem conta"
           },
           "422": {
             "description": "Validation Error",

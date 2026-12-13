@@ -64,7 +64,9 @@ def test_cadastro_repetido_sem_confirmar_reenvia_e_invalida_o_anterior(
     assert antigo.used_at is not None
 
 
-def test_cadastro_de_email_ja_confirmado_nao_faz_nada(client, db: Session, outbox) -> None:
+def test_cadastro_de_email_ja_confirmado_avisa_que_ja_tem_conta(
+    client, db: Session, outbox
+) -> None:
     client.post(URL, json={"name": "Ana", "email": "ana@exemplo.com"})
     user = db.scalar(select(User).where(User.email == "ana@exemplo.com"))
     user.email_confirmed_at = datetime.now(UTC)
@@ -74,8 +76,11 @@ def test_cadastro_de_email_ja_confirmado_nao_faz_nada(client, db: Session, outbo
 
     response = client.post(URL, json={"name": "Ana", "email": "ana@exemplo.com"})
 
-    assert response.status_code == 202
-    assert response.json() == {"message": GENERIC_REGISTER_MESSAGE}
+    assert response.status_code == 409
+    assert response.json()["detail"] == {
+        "code": "email_already_registered",
+        "message": "Já existe uma conta com este e-mail.",
+    }
     assert len(outbox.sent) == enviados
     db.refresh(user)
     assert user.password_hash == hash_antes

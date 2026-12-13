@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
+import { useLocation, useSearchParams } from 'react-router';
 
 import { authApi } from '../api/auth';
 import { errorMessage } from '../api/errors';
@@ -12,7 +13,13 @@ import { TextLink } from '../components/TextLink';
 import { emailSchema, type EmailForm } from '../lib/validation';
 
 export default function EsqueciSenha() {
-  const form = useForm<EmailForm>({ resolver: zodResolver(emailSchema) });
+  // Vindo do cadastro (e-mail que já tem conta), o campo já chega preenchido
+  const fromState = (useLocation().state as { email?: string } | null)?.email;
+  const fromQuery = useSearchParams()[0].get('email');
+  const form = useForm<EmailForm>({
+    resolver: zodResolver(emailSchema),
+    defaultValues: { email: fromState ?? fromQuery ?? '' },
+  });
   const forgot = useMutation({ mutationFn: authApi.forgotPassword });
   const submit = form.handleSubmit((values) => forgot.mutate(emailSchema.parse(values).email));
 
