@@ -20,7 +20,7 @@ const NAV = [
  * - Computador (≥ 1024 px): barra lateral branca de 260 px com logo, menu e cômodos.
  */
 export function AppLayout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   // No celular, os avisos sobem para não cobrir a barra inferior e o botão Novo item
   const { setBottomNav } = useToast();
   useEffect(() => {
@@ -28,23 +28,26 @@ export function AppLayout() {
     return () => setBottomNav(false);
   }, [setBottomNav]);
   const inForm = pathname.startsWith('/itens/');
+  const room = new URLSearchParams(search).get('comodo');
+  const newItem = { pathname: '/itens/novo', search: room ? `?comodo=${room}` : '' };
 
   return (
     <div className="bg-background text-evergreen min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
-      <Sidebar />
+      <Sidebar newItem={newItem} from={search} />
       <div className="min-w-0 pb-40 lg:pb-12">
         <Outlet />
       </div>
       {!inForm && (
         <Link
-          to="/itens/novo"
+          to={newItem}
+          state={{ from: search }}
           className="bg-moss focus-visible:outline-moss fixed right-5 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 inline-flex h-14 items-center gap-2 rounded-full px-6 font-semibold text-white shadow-[0_8px_24px_rgba(31,59,46,0.25)] hover:bg-[#33502f] focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
         >
           <IconPlus className="size-5" />
           Novo item
         </Link>
       )}
-      {!inForm && <BottomNav />}
+      <BottomNav />
     </div>
   );
 }
@@ -77,7 +80,13 @@ function BottomNav() {
   );
 }
 
-function Sidebar() {
+function Sidebar({
+  newItem,
+  from,
+}: {
+  newItem: { pathname: string; search: string };
+  from: string;
+}) {
   const { user, logout } = useAuth();
   const rooms = useRooms();
 
@@ -110,7 +119,8 @@ function Sidebar() {
       </nav>
 
       <Link
-        to="/itens/novo"
+        to={newItem}
+        state={{ from }}
         className="bg-moss inline-flex h-12 items-center justify-center gap-2 rounded-full font-semibold text-white hover:bg-[#33502f]"
       >
         <IconPlus className="size-5" />
