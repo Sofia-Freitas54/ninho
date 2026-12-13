@@ -27,6 +27,7 @@ const ITEMS = [
     name: 'Lençol',
     estimated_price: '50.00',
     quantity: 2,
+    store_name: 'Armarinho da esquina',
   },
 ];
 
@@ -64,6 +65,7 @@ describe('lista de itens', () => {
     expect(within(progresso).getByText('1 de 3 itens prontos')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
 
+    expect(within(card('Quarto')).getByText('Armarinho da esquina')).toBeInTheDocument();
     // tabela do computador
     const tabela = screen.getByRole('table');
     expect(within(tabela).getAllByRole('row')).toHaveLength(4);
@@ -139,6 +141,10 @@ describe('pop-up de item', () => {
     await userEvent.type(within(dialog).getByLabelText('Valor estimado (R$)'), '1.299,90');
     await userEvent.click(within(dialog).getByLabelText('Alta'));
     await userEvent.type(within(dialog).getByLabelText('Link da loja'), 'https://loja.com/edredom');
+    await userEvent.type(
+      within(dialog).getByLabelText('Loja física (compra presencial)'),
+      'Loja do centro',
+    );
     await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar item' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -149,6 +155,7 @@ describe('pop-up de item', () => {
       quantity: 1,
       planned_date: null,
       store_url: 'https://loja.com/edredom',
+      store_name: 'Loja do centro',
       priority: 'alta',
       notes: null,
       already_owned: false,
