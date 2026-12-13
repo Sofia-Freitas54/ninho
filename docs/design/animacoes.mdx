@@ -66,3 +66,32 @@ Animação no Ninho serve para **dar retorno** e **mostrar de onde as coisas vê
 ```
 
 No app (React Native), usar `AccessibilityInfo.isReduceMotionEnabled()`.
+
+## No site, hoje
+
+O que já está implementado em `web/` (Tailwind `motion-safe:` e `exitDelay()` em `web/src/lib/motion.ts`; quem pede menos movimento não vê nenhuma).
+
+### Ao passar o mouse
+
+| Onde | O que acontece |
+| --- | --- |
+| Botões (`Button`, `ButtonLink`) | Cor escurece; o principal ganha sombra Moss suave. Ao clicar, encolhe para 98 % |
+| Botões de ícone | Fundo bege; ao clicar, encolhe para 90 % |
+| Menu lateral | Fundo bege, texto Evergreen e o ícone cresce 10 % |
+| Cômodos do menu | Fundo bege, o ícone cresce e o nome anda 2 px para a direita |
+| Cards de cômodo (celular) | Sobem 2 px e ganham sombra (`Card interactive`) |
+| Linhas da lista e da tabela | Fundo bege claro |
+| Filtros em pílula | Troca de cor em 200 ms; encolhe ao clicar |
+| "ver loja" | Texto Evergreen e sublinhado |
+
+### Abrir e fechar
+
+| Peça | Entrada | Saída |
+| --- | --- | --- |
+| Pop-up (computador) | `dialog-in`: sobe 8 px, cresce de 98 % e aparece (250 ms) | `dialog-out`, o inverso (180 ms) |
+| Folha (celular) | `sheet-in`: sobe do pé da tela (250 ms) | `sheet-out`: desce (180 ms) |
+| Fundo escurecido | `fade-in` (250 ms) | `fade-out` (180 ms) |
+| Aviso (toast) | `toast-in`: sobe 12 px e aparece (250 ms) | `toast-out`: desliza 16 px para a direita (150 ms) |
+| Botão flutuante "Novo item" | `fade-in` (200 ms) | — |
+
+Os `@keyframes` ficam em `web/src/index.css`. O pop-up fecha com animação no X, no Esc e no clique fora; depois de salvar, fecha na hora.
