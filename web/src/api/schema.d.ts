@@ -406,6 +406,11 @@ export interface components {
             purchased: boolean;
             /** Purchased At */
             purchased_at?: string | null;
+            /**
+             * Already Owned
+             * @default false
+             */
+            already_owned: boolean;
             /** Planned Date */
             planned_date?: string | null;
             /** Notes */
@@ -445,6 +450,8 @@ export interface components {
             purchased: boolean;
             /** Purchased At */
             purchased_at: string | null;
+            /** Already Owned */
+            already_owned: boolean;
             /** Planned Date */
             planned_date: string | null;
             /** Notes */
@@ -484,6 +491,8 @@ export interface components {
             purchased?: boolean | null;
             /** Purchased At */
             purchased_at?: string | null;
+            /** Already Owned */
+            already_owned?: boolean | null;
             /** Planned Date */
             planned_date?: string | null;
             /** Notes */
@@ -551,6 +560,11 @@ export interface components {
              * @default 0
              */
             purchased_count: number;
+            /**
+             * Owned Count
+             * @default 0
+             */
+            owned_count: number;
             /**
              * Created At
              * Format: date-time
@@ -1188,6 +1202,8 @@ export interface operations {
                 room_id?: string | null;
                 /** @description true = comprados, false = pendentes. */
                 purchased?: boolean | null;
+                /** @description true = itens que já tínhamos. */
+                already_owned?: boolean | null;
                 /** @description Uma ou mais prioridades (repita o parâmetro). */
                 priority?: components["schemas"]["Priority"][] | null;
                 /** @description Busca no nome. */
