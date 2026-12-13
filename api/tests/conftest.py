@@ -21,6 +21,8 @@ def _test_database_url() -> str:
 # Precisa vir antes de importar o app, porque o engine lê DATABASE_URL ao ser criado
 TEST_DATABASE_URL = _test_database_url()
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+# Testes nunca mandam e-mail de verdade, mesmo com EMAIL_BACKEND=resend no .env local
+os.environ["EMAIL_BACKEND"] = "smtp"
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

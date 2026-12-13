@@ -1,0 +1,39 @@
+---
+title: "API de cômodos e itens"
+description: "Rotas, filtros e regras da Sprint 3."
+icon: "couch"
+---
+
+Todas as rotas ficam em `/api/v1`, exigem login (`Authorization: Bearer <access_token>`) e senha definitiva. Cada conta só enxerga os próprios dados: cômodo ou item de outra pessoa responde **404**, igual a não existir.
+
+## Cômodos
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /rooms` | Lista na ordem, com `item_count` e `purchased_count`. No primeiro acesso cria a lista inicial: Cozinha, Sala, Quarto, Banheiro, Área de serviço |
+| `POST /rooms` | Cria no fim da lista. Nome único na conta, sem diferenciar maiúsculas (`409 room_name_taken`) |
+| `PATCH /rooms/{id}` | Renomeia ou troca o ícone |
+| `PUT /rooms/order` | `{"ids": [...]}` com **todos** os cômodos na ordem nova (`400 invalid_order`) |
+| `DELETE /rooms/{id}` | Com itens responde `409 room_not_empty` (com `item_count`). Escolha `?items=move&move_to=<id>` ou `?items=delete` |
+
+## Itens
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /items` | Lista com filtros e ordenação (abaixo) |
+| `POST /items` | Cria no fim do cômodo. Comprado sem data usa a data de hoje |
+| `GET /items/{id}` | Um item |
+| `PATCH /items/{id}` | Muda só os campos enviados. `null` limpa campos opcionais. Desmarcar comprado limpa `purchased_at` |
+| `DELETE /items/{id}` | Exclui |
+
+### Filtros do `GET /items`
+
+| Parâmetro | Exemplo |
+| --- | --- |
+| `room_id` | só de um cômodo |
+| `purchased` | `true` comprados, `false` pendentes |
+| `priority` | `alta`, `media`, `baixa`; repita para várias: `?priority=alta&priority=media` |
+| `q` | busca no nome, sem diferenciar maiúsculas |
+| `sort` | `position` (padrão), `name`, `priority`, `estimated_price`, `planned_date`, `created_at`; `-` na frente inverte. Sem valor vai para o fim |
+
+Valores em dinheiro vão e voltam como texto com duas casas (`"459.90"`), para não perder centavos.

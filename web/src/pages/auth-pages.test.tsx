@@ -30,7 +30,7 @@ describe('Cadastro', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/confirme-seu-email'));
     expect(calls[0].body).toEqual({ name: 'Ana Souza', email: 'ana@exemplo.com' });
-    expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument();
+    expect(await screen.findByText('ana@exemplo.com')).toBeInTheDocument();
   });
 
   it('mostra o tempo de espera quando passa do limite', async () => {

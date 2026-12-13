@@ -85,7 +85,9 @@ def test_backend_escolhido_pelo_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(sender_module, "get_settings", lambda: _settings())
     assert isinstance(get_email_sender(), ResendEmailSender)
-    monkeypatch.setattr(sender_module, "get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr(
+        sender_module, "get_settings", lambda: Settings(_env_file=None, email_backend="smtp")
+    )
     assert isinstance(get_email_sender(), SmtpEmailSender)
 
 

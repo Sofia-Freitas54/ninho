@@ -48,7 +48,8 @@
         "pages": [
           "produto/sprints",
           "produto/modelo-de-dados",
-          "produto/autenticacao"
+          "produto/autenticacao",
+          "produto/comodos-e-itens"
         ]
       }
     ]
