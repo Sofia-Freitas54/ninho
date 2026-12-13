@@ -10,6 +10,7 @@ from app.email.sender import Email
 from app.email.templates import (
     password_changed_email,
     resend_confirmation_email,
+    reset_password_email,
     welcome_email,
 )
 from app.errors import bad_request, forbidden, unauthorized
@@ -107,8 +108,10 @@ def register(db: Session, data: UserCreate) -> Email | None:
     return email
 
 
-def consume_token(db: Session, token: str, token_type: AuthTokenType) -> AuthToken:
-    """Valida um token de uso único e marca como usado. Erros com código claro."""
+def consume_token(
+    db: Session, token: str, token_type: AuthTokenType, *, mark_used: bool = True
+) -> AuthToken:
+    """Valida um token de uso único e (por padrão) marca como usado. Erros com código claro."""
     found = db.scalar(
         select(AuthToken).where(
             AuthToken.token_hash == hash_token(token), AuthToken.type == token_type
@@ -120,7 +123,8 @@ def consume_token(db: Session, token: str, token_type: AuthTokenType) -> AuthTok
         raise bad_request("token_used", "Este link já foi usado.")
     if found.expires_at <= _now():
         raise bad_request("token_expired", "Este link expirou. Peça um novo.")
-    found.used_at = _now()
+    if mark_used:
+        found.used_at = _now()
     return found
 
 
@@ -250,3 +254,27 @@ def change_password(
     pair = issue_token_pair(db, user)
     db.commit()
     return pair, password_changed_email(to=user.email, name=user.name)
+
+
+def forgot_password(db: Session, email: str) -> Email | None:
+    """Manda o link de redefinição (1 h). Só para contas com e-mail confirmado;
+    quem ainda não confirmou usa o reenvio de confirmação."""
+    user = get_user_by_email(db, email)
+    if user is None or user.email_confirmed_at is None:
+        return None
+    invalidate_tokens(db, user, AuthTokenType.RESET_PASSWORD)
+    token = issue_token(db, user, AuthTokenType.RESET_PASSWORD, RESET_PASSWORD_TTL)
+    db.commit()
+    return reset_password_email(
+        to=user.email, name=user.name, reset_url=_link("/redefinir-senha", token)
+    )
+
+
+def reset_password(db: Session, token: str, new_password: str) -> Email:
+    found = consume_token(db, token, AuthTokenType.RESET_PASSWORD, mark_used=False)
+    user = found.user
+    check_new_password(new_password, previous=None, is_temp=False)  # senha fraca não gasta o link
+    set_new_password(db, user, new_password)
+    invalidate_tokens(db, user, AuthTokenType.RESET_PASSWORD)
+    db.commit()
+    return password_changed_email(to=user.email, name=user.name)

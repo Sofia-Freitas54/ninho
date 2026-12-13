@@ -53,3 +53,14 @@ class TokenPairOut(BaseModel):
 class ChangePasswordIn(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=1, max_length=256)
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+GENERIC_FORGOT_MESSAGE = (
+    "Se houver uma conta com esse e-mail, enviamos um link para criar uma senha nova."
+)
+PASSWORD_RESET_MESSAGE = "Senha redefinida. Agora é só entrar com a senha nova."

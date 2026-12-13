@@ -6,13 +6,16 @@ from app.email.sender import EmailSenderDep
 from app.models import User
 from app.schemas.auth import (
     EMAIL_CONFIRMED_MESSAGE,
+    GENERIC_FORGOT_MESSAGE,
     GENERIC_REGISTER_MESSAGE,
     GENERIC_RESEND_MESSAGE,
+    PASSWORD_RESET_MESSAGE,
     ChangePasswordIn,
     EmailIn,
     LoginIn,
     MessageOut,
     RefreshIn,
+    ResetPasswordIn,
     TokenIn,
     TokenPairOut,
 )
@@ -99,3 +102,24 @@ def change_password(
     pair, email = service.change_password(db, user, data.current_password, data.new_password)
     background.add_task(sender.send, email)
     return pair
+
+
+@router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED, response_model=MessageOut)
+def forgot_password(
+    data: EmailIn, db: DbSession, sender: EmailSenderDep, background: BackgroundTasks
+) -> MessageOut:
+    """Manda por e-mail um link para criar uma senha nova (vale 1 hora). Resposta genérica."""
+    email = service.forgot_password(db, data.email)
+    if email is not None:
+        background.add_task(sender.send, email)
+    return MessageOut(message=GENERIC_FORGOT_MESSAGE)
+
+
+@router.post("/reset-password", response_model=MessageOut)
+def reset_password(
+    data: ResetPasswordIn, db: DbSession, sender: EmailSenderDep, background: BackgroundTasks
+) -> MessageOut:
+    """Cria a senha nova pelo link do e-mail. Encerra todas as sessões abertas."""
+    email = service.reset_password(db, data.token, data.new_password)
+    background.add_task(sender.send, email)
+    return MessageOut(message=PASSWORD_RESET_MESSAGE)
