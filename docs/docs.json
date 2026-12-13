@@ -47,7 +47,8 @@
         "group": "Produto",
         "pages": [
           "produto/sprints",
-          "produto/modelo-de-dados"
+          "produto/modelo-de-dados",
+          "produto/autenticacao"
         ]
       }
     ]

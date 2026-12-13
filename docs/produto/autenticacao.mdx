@@ -1,0 +1,74 @@
+---
+title: "Autenticação (API)"
+description: "Rotas de login, regras de senha e códigos de erro da API."
+icon: "lock"
+---
+
+Todas as rotas ficam em `/api/v1/auth`. Para testar no navegador, abra http://localhost:8000/docs, faça o login e cole o `access_token` no botão **Authorize**.
+
+```mermaid
+sequenceDiagram
+  participant P as Pessoa
+  participant A as API
+  participant E as E-mail
+  P->>A: POST /register (nome, e-mail)
+  A->>E: link de confirmação + senha provisória
+  P->>A: POST /confirm-email (token do link)
+  P->>A: POST /login (e-mail, senha provisória)
+  A-->>P: tokens + must_change_password = true
+  P->>A: POST /change-password
+  A-->>P: tokens novos, acesso liberado
+```
+
+## Rotas
+
+| Rota | O que faz |
+| --- | --- |
+| `POST /register` | Cria a conta com `name` e `email`. Manda link (24 h) e senha provisória (48 h). Resposta sempre igual. |
+| `POST /confirm-email` | Confirma o e-mail com o `token` do link. Uso único. |
+| `POST /resend-confirmation` | Link e senha provisória novos; os anteriores deixam de valer. |
+| `POST /login` | Devolve `access_token` (15 min), `refresh_token` (30 dias) e `must_change_password`. |
+| `POST /refresh` | Troca o `refresh_token` por um par novo. O usado deixa de valer. |
+| `POST /logout` | Revoga o `refresh_token`. |
+| `GET /me` | Dados da pessoa logada. |
+| `POST /change-password` | Troca a senha (obrigatório no primeiro acesso). Encerra as outras sessões. |
+| `POST /forgot-password` | Manda link para criar senha nova (1 h). Resposta sempre igual. |
+| `POST /reset-password` | Cria a senha nova com o `token` do link. Encerra todas as sessões. |
+
+## Regras
+
+- **Senha provisória:** 12 letras e números, sem 0/O e 1/l, vale 48 horas.
+- **Senha nova:** 8 a 128 caracteres, com letra e número, diferente da provisória (ou da atual).
+- **Senhas** guardadas com Argon2; tokens guardados só como hash.
+- **Refresh reutilizado** (pode ter sido roubado): todas as sessões da pessoa são encerradas.
+- **Primeiro acesso:** enquanto a senha provisória não for trocada, as rotas comuns respondem `403 password_change_required`. Só `me`, `change-password` e `logout` funcionam.
+
+## Limites
+
+| Ação | Limite |
+| --- | --- |
+| Senha errada no login | 5 por minuto por e-mail, 20 por minuto por IP |
+| Cadastro, reenviar, esqueci a senha | 3 a cada 15 min por e-mail, 10 por minuto por IP |
+
+Passou do limite: `429 too_many_requests`, com o cabeçalho `Retry-After` em segundos.
+
+## Códigos de erro
+
+Os erros vêm como `{"detail": {"code": "...", "message": "..."}}`. A `message` já está em português e pode ser mostrada na tela.
+
+| Código | Status | Quando |
+| --- | --- | --- |
+| `invalid_credentials` | 401 | E-mail ou senha incorretos |
+| `email_not_confirmed` | 403 | Login antes de confirmar o e-mail (mostrar "reenviar") |
+| `temp_password_expired` | 403 | Senha provisória passou de 48 h (mostrar "reenviar") |
+| `password_change_required` | 403 | Precisa criar a senha nova (abrir a tela) |
+| `not_authenticated` / `invalid_token` | 401 | Sem token ou token vencido (tentar o refresh) |
+| `invalid_refresh_token` | 401 | Sessão expirou (mandar para o login) |
+| `token_invalid` / `token_used` / `token_expired` | 400 | Link de confirmação ou redefinição |
+| `invalid_current_password` | 400 | Senha atual errada na troca |
+| `weak_password` | 400 | Senha nova fora das regras; vem com a lista `problems` |
+| `too_many_requests` | 429 | Muitas tentativas |
+
+## E-mails em desenvolvimento
+
+Todos os e-mails caem no **Mailpit**: http://localhost:8025.
