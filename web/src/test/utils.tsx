@@ -14,8 +14,15 @@ export function json(body: unknown, status = 200, headers: Record<string, string
   });
 }
 
+/** Respostas padrão das telas do enxoval (conta sem itens), que cada teste pode trocar. */
+const DEFAULTS: Record<string, Handler> = {
+  'GET /rooms': () => json([]),
+  'GET /items': () => json([]),
+};
+
 /** Troca o fetch global por respostas de mentira, por rota ("POST /auth/login"). */
-export function mockApi(handlers: Record<string, Handler>) {
+export function mockApi(overrides: Record<string, Handler>) {
+  const handlers = { ...DEFAULTS, ...overrides };
   const calls: { key: string; body: unknown; headers: Record<string, string> }[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = String(input).replace('/api/v1', '');
@@ -62,4 +69,33 @@ export const TOKENS = {
   token_type: 'bearer',
   expires_in: 900,
   must_change_password: false,
+};
+
+export const ROOM = {
+  id: 'r1',
+  name: 'Cozinha',
+  position: 0,
+  item_count: 0,
+  purchased_count: 0,
+  icon: null,
+  created_at: '2026-12-12T00:00:00Z',
+  updated_at: '2026-12-12T00:00:00Z',
+};
+
+export const ITEM = {
+  id: 'i1',
+  room_id: 'r1',
+  name: 'Jogo de panelas',
+  quantity: 1,
+  estimated_price: '459.90',
+  paid_price: null,
+  store_url: null,
+  priority: 'media' as const,
+  purchased: false,
+  purchased_at: null,
+  planned_date: null,
+  notes: null,
+  position: 0,
+  created_at: '2026-12-12T00:00:00Z',
+  updated_at: '2026-12-12T00:00:00Z',
 };

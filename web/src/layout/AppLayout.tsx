@@ -1,0 +1,173 @@
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+
+import { useAuth } from '../auth/AuthContext';
+import { IconChart, IconList, IconLogout, IconPlus, IconRooms } from '../components/icons';
+import { Logo } from '../components/Logo';
+import { useRooms } from '../enxoval/queries';
+
+const NAV = [
+  { to: '/', label: 'Itens', icon: IconList, end: true },
+  { to: '/comodos', label: 'Cômodos', icon: IconRooms, end: false },
+  { to: '/resumo', label: 'Resumo', icon: IconChart, end: false },
+];
+
+/**
+ * Moldura das telas do enxoval.
+ * - Celular: barra inferior (Itens, Cômodos, Resumo) com pílula lima na aba ativa e o botão
+ *   flutuante "+ Novo item" logo acima.
+ * - Computador (≥ 1024 px): barra lateral branca de 260 px com logo, menu e cômodos.
+ */
+export function AppLayout() {
+  const { pathname } = useLocation();
+  const inForm = pathname.startsWith('/itens/');
+
+  return (
+    <div className="bg-background text-evergreen min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+      <Sidebar />
+      <div className="min-w-0 pb-40 lg:pb-12">
+        <Outlet />
+      </div>
+      {!inForm && (
+        <Link
+          to="/itens/novo"
+          className="bg-moss focus-visible:outline-moss fixed right-5 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 inline-flex h-14 items-center gap-2 rounded-full px-6 font-semibold text-white shadow-[0_8px_24px_rgba(31,59,46,0.25)] hover:bg-[#33502f] focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+        >
+          <IconPlus className="size-5" />
+          Novo item
+        </Link>
+      )}
+      {!inForm && <BottomNav />}
+    </div>
+  );
+}
+
+function BottomNav() {
+  return (
+    <nav
+      aria-label="Navegação principal"
+      className="bg-surface border-beige fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      <ul className="mx-auto flex h-[72px] max-w-md items-center justify-around px-2">
+        {NAV.map(({ to, label, icon: Icon, end }) => (
+          <li key={to}>
+            <NavLink
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-1 rounded-full px-5 py-1.5 text-xs font-semibold transition-colors ${
+                  isActive ? 'bg-lime text-evergreen' : 'text-moss'
+                }`
+              }
+            >
+              <Icon className="size-5" />
+              {label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Sidebar() {
+  const { user, logout } = useAuth();
+  const rooms = useRooms();
+
+  return (
+    <aside className="bg-surface border-beige sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r px-5 py-8 lg:flex">
+      <Link to="/" className="flex items-center gap-3 px-2">
+        <Logo size={40} />
+        <span className="text-xl font-extrabold">Ninho</span>
+      </Link>
+
+      <nav aria-label="Navegação principal">
+        <ul className="flex flex-col gap-1">
+          {NAV.map(({ to, label, icon: Icon, end }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `flex h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
+                    isActive ? 'bg-lime text-evergreen' : 'text-moss hover:bg-background'
+                  }`
+                }
+              >
+                <Icon className="size-5" />
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <Link
+        to="/itens/novo"
+        className="bg-moss inline-flex h-12 items-center justify-center gap-2 rounded-full font-semibold text-white hover:bg-[#33502f]"
+      >
+        <IconPlus className="size-5" />
+        Novo item
+      </Link>
+
+      <section aria-labelledby="sidebar-comodos" className="flex flex-col gap-2">
+        <h2
+          id="sidebar-comodos"
+          className="text-moss px-2 text-xs font-bold tracking-wider uppercase"
+        >
+          Cômodos
+        </h2>
+        <ul className="flex flex-col">
+          {rooms.data?.map((room) => (
+            <li key={room.id}>
+              <Link
+                to={`/?comodo=${room.id}`}
+                className="hover:bg-background flex h-10 items-center justify-between rounded-xl px-3 text-sm"
+              >
+                <span className="truncate">{room.name}</span>
+                <span className="text-moss tabular-nums">{room.item_count}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="border-beige mt-auto flex items-center justify-between gap-2 border-t px-2 pt-4">
+        <span className="truncate text-sm font-semibold">{user?.name}</span>
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="text-moss hover:bg-background inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold"
+        >
+          <IconLogout className="size-4" />
+          Sair
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+/** Cabeçalho das telas do enxoval. */
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <header className="flex items-start justify-between gap-4 px-5 pt-8 pb-4 lg:px-10 lg:pt-10">
+      <div className="flex items-center gap-3">
+        <Logo size={40} className="lg:hidden" />
+        <div>
+          <h1 className="text-2xl leading-8 font-extrabold tracking-tight lg:text-[30px] lg:leading-9">
+            {title}
+          </h1>
+          {subtitle && <p className="text-moss text-sm">{subtitle}</p>}
+        </div>
+      </div>
+      {actions}
+    </header>
+  );
+}

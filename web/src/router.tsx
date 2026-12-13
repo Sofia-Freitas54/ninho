@@ -1,14 +1,18 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
 import { RequireAuth, RequireGuest } from './auth/guards';
+import { AppLayout } from './layout/AppLayout';
 import Cadastro from './pages/Cadastro';
 import ConfirmarEmail from './pages/ConfirmarEmail';
 import ConfirmeSeuEmail from './pages/ConfirmeSeuEmail';
 import CriarSenha from './pages/CriarSenha';
 import Entrar from './pages/Entrar';
 import EsqueciSenha from './pages/EsqueciSenha';
-import Inicio from './pages/Inicio';
+import Comodos from './pages/Comodos';
+import ItemForm from './pages/ItemForm';
+import Itens from './pages/Itens';
 import RedefinirSenha from './pages/RedefinirSenha';
+import Resumo from './pages/Resumo';
 import Root from './Root';
 
 export const routes: RouteObject[] = [
@@ -18,7 +22,16 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
-          { path: '/', element: <Inicio /> },
+          {
+            element: <AppLayout />,
+            children: [
+              { path: '/', element: <Itens /> },
+              { path: '/itens/novo', element: <ItemForm /> },
+              { path: '/itens/:id', element: <ItemForm /> },
+              { path: '/comodos', element: <Comodos /> },
+              { path: '/resumo', element: <Resumo /> },
+            ],
+          },
           { path: '/criar-senha', element: <CriarSenha /> },
         ],
       },
