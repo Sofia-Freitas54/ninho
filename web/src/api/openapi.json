@@ -1176,6 +1176,18 @@
             ],
             "title": "Store Url"
           },
+          "store_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Name"
+          },
           "priority": {
             "$ref": "#/components/schemas/Priority",
             "default": "media"
@@ -1298,6 +1310,17 @@
             ],
             "title": "Store Url"
           },
+          "store_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Name"
+          },
           "priority": {
             "$ref": "#/components/schemas/Priority"
           },
@@ -1368,6 +1391,7 @@
           "estimated_price",
           "paid_price",
           "store_url",
+          "store_name",
           "priority",
           "purchased",
           "purchased_at",
@@ -1461,6 +1485,18 @@
               }
             ],
             "title": "Store Url"
+          },
+          "store_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Name"
           },
           "priority": {
             "anyOf": [
