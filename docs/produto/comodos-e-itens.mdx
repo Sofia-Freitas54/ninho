@@ -37,6 +37,13 @@ Todas as rotas ficam em `/api/v1`, exigem login (`Authorization: Bearer <access_
 | `q` | busca no nome, sem diferenciar maiúsculas |
 | `sort` | `position` (padrão), `name`, `priority`, `estimated_price`, `planned_date`, `created_at`; `-` na frente inverte. Sem valor vai para o fim |
 
+### Onde comprar
+
+Dois campos opcionais, que podem vir juntos:
+
+- `store_url`: link da loja on-line (só `http` ou `https`). No site vira "ver loja", abrindo em nova aba.
+- `store_name`: loja física, para compras presenciais. Texto livre de até 200 caracteres (`VARCHAR(200)`); espaços nas pontas somem e texto em branco vira `null`. No site aparece com o ícone de loja.
+
 ### Itens que já temos
 
 `already_owned: true` marca um item que a casa já tem (o sofá que veio da casa antiga, as panelas de presente).
@@ -44,6 +51,6 @@ Todas as rotas ficam em `/api/v1`, exigem login (`Authorization: Bearer <access_
 - Conta como **pronto** no progresso, mas fica **fora do gasto**: não tem valor pago nem data de compra.
 - Comprado e "já temos" se excluem. Marcar "já temos" desmarca comprado e limpa `paid_price` e `purchased_at`; marcar comprado tira o "já temos".
 - Enviar os dois como `true` no mesmo pedido dá `400 owned_and_purchased`.
-- No site, o pop-up de item tem a chave "Já temos este item", que esconde valor estimado, data prevista, link e prioridade. Na lista, o item ganha a caixinha Sage, o selo "Já temos" e um filtro próprio.
+- No site, o pop-up de item tem a chave "Já temos este item", que esconde valor estimado, data prevista, link, loja física e prioridade. Na lista, o item ganha a caixinha Sage, o selo "Já temos" e um filtro próprio.
 
 Valores em dinheiro vão e voltam como texto com duas casas (`"459.90"`), para não perder centavos.
