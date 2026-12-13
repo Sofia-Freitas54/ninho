@@ -6,7 +6,7 @@ import { ButtonLink } from '../components/Button';
 import { Card } from '../components/Card';
 import { IconPlus } from '../components/icons';
 import { ItemCheckbox } from '../components/ItemCheckbox';
-import { PriorityChip } from '../components/PriorityChip';
+import { OwnedChip, PriorityChip } from '../components/PriorityChip';
 import { ProgressBar } from '../components/ProgressBar';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
@@ -15,12 +15,28 @@ import { useItems, useRooms } from '../enxoval/queries';
 import { PageHeader } from '../layout/AppLayout';
 import { brl, dateBR, sumMoney } from '../lib/format';
 
-type Status = 'todos' | 'pendentes' | 'comprados';
+type Status = 'todos' | 'pendentes' | 'comprados' | 'ja-temos';
 const STATUS: { value: Status; label: string }[] = [
   { value: 'todos', label: 'Todos' },
   { value: 'pendentes', label: 'Pendentes' },
   { value: 'comprados', label: 'Comprados' },
+  { value: 'ja-temos', label: 'Já temos' },
 ];
+const EMPTY_STATUS: Record<Status, string> = {
+  todos: '',
+  pendentes: 'Nenhum item pendente por aqui.',
+  comprados: 'Nenhum item comprado por aqui.',
+  'ja-temos': 'Nenhum item marcado como “já temos” por aqui.',
+};
+
+const matchesStatus = (item: Item, status: Status) =>
+  status === 'todos' ||
+  (status === 'pendentes' && !item.purchased && !item.already_owned) ||
+  (status === 'comprados' && item.purchased) ||
+  (status === 'ja-temos' && item.already_owned);
+
+const nameStyle = (item: Item) =>
+  item.purchased ? 'text-moss line-through' : item.already_owned ? 'text-moss' : '';
 
 const estimatedTotal = (item: Item) =>
   item.estimated_price ? sumMoney([item.estimated_price]) * item.quantity : null;
@@ -43,9 +59,7 @@ export default function Itens() {
 
   const all = items.data ?? [];
   const visible = all.filter(
-    (item) =>
-      (status === 'todos' || item.purchased === (status === 'comprados')) &&
-      (!roomFilter || item.room_id === roomFilter),
+    (item) => matchesStatus(item, status) && (!roomFilter || item.room_id === roomFilter),
   );
   const roomList = (rooms.data ?? []).filter((r) => !roomFilter || r.id === roomFilter);
   const filteredRoom = rooms.data?.find((r) => r.id === roomFilter);
@@ -96,9 +110,7 @@ export default function Itens() {
           </EmptyState>
         ) : visible.length === 0 ? (
           <Card>
-            <p className="text-moss text-center">
-              Nenhum item {status === 'comprados' ? 'comprado' : 'pendente'} por aqui.
-            </p>
+            <p className="text-moss text-center">{EMPTY_STATUS[status]}</p>
           </Card>
         ) : (
           <>
@@ -122,6 +134,8 @@ export default function Itens() {
 
 function ProgressCard({ items }: { items: Item[] }) {
   const purchased = items.filter((i) => i.purchased);
+  const owned = items.filter((i) => i.already_owned).length;
+  const done = purchased.length + owned;
   const spent = sumMoney(purchased.map((i) => i.paid_price));
   const estimated = items.reduce((total, i) => total + (estimatedTotal(i) ?? 0), 0);
 
@@ -136,15 +150,10 @@ function ProgressCard({ items }: { items: Item[] }) {
           de <strong className="text-evergreen">{brl(estimated)}</strong> estimado
         </p>
       </div>
-      <ProgressBar
-        value={purchased.length}
-        max={items.length}
-        label="Itens comprados"
-        className="mt-4"
-      />
+      <ProgressBar value={done} max={items.length} label="Itens prontos" className="mt-4" />
       <p className="text-moss mt-2 text-sm">
-        {purchased.length} de {items.length}{' '}
-        {items.length === 1 ? 'item comprado' : 'itens comprados'}
+        {done} de {items.length} {items.length === 1 ? 'item pronto' : 'itens prontos'}
+        {owned > 0 && ` · ${owned} já tínhamos`}
       </p>
     </Card>
   );
@@ -162,7 +171,7 @@ function RoomCard({ room, items }: { room: Room; items: Item[] }) {
       <header className="flex items-center justify-between px-1 pb-2">
         <h2 className="text-lg font-bold">{room.name}</h2>
         <span className="text-moss text-sm tabular-nums">
-          {room.purchased_count}/{room.item_count}
+          {room.purchased_count + room.owned_count}/{room.item_count}
         </span>
       </header>
       {items.length === 0 ? (
@@ -171,17 +180,19 @@ function RoomCard({ room, items }: { room: Room; items: Item[] }) {
         <ul className="divide-beige divide-y">
           {items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 py-3">
-              <ItemCheckbox checked={item.purchased} name={item.name} />
+              <ItemCheckbox checked={item.purchased} owned={item.already_owned} name={item.name} />
               <div className="min-w-0 flex-1">
                 <Link
                   to={itemLink(item)}
-                  className={`block truncate font-semibold ${item.purchased ? 'text-moss line-through' : ''}`}
+                  className={`block truncate font-semibold ${nameStyle(item)}`}
                 >
                   {item.name}
                 </Link>
                 <p className="text-moss truncate text-sm">
                   {item.quantity > 1 && `${item.quantity} × `}
-                  Estimado {brl(item.estimated_price)}
+                  {item.already_owned
+                    ? 'Já tínhamos em casa'
+                    : `Estimado ${brl(item.estimated_price)}`}
                   {item.store_url && (
                     <>
                       {' · '}
@@ -190,7 +201,7 @@ function RoomCard({ room, items }: { room: Room; items: Item[] }) {
                   )}
                 </p>
               </div>
-              <PriorityChip priority={item.priority} />
+              {item.already_owned ? <OwnedChip /> : <PriorityChip priority={item.priority} />}
             </li>
           ))}
         </ul>
@@ -227,10 +238,14 @@ function ItemsTable({ items, rooms }: { items: Item[]; rooms: Room[] }) {
             <tr key={item.id} className="hover:bg-background/60">
               <td className="py-3 pr-3 pl-6">
                 <div className="flex items-center gap-3">
-                  <ItemCheckbox checked={item.purchased} name={item.name} />
+                  <ItemCheckbox
+                    checked={item.purchased}
+                    owned={item.already_owned}
+                    name={item.name}
+                  />
                   <Link
                     to={itemLink(item)}
-                    className={`font-semibold hover:underline ${item.purchased ? 'text-moss line-through' : ''}`}
+                    className={`font-semibold hover:underline ${nameStyle(item)}`}
                   >
                     {item.name}
                   </Link>
@@ -239,7 +254,7 @@ function ItemsTable({ items, rooms }: { items: Item[]; rooms: Room[] }) {
               </td>
               <td className="text-moss px-3 py-3">{roomName.get(item.room_id)}</td>
               <td className="px-3 py-3">
-                <PriorityChip priority={item.priority} />
+                {item.already_owned ? <OwnedChip /> : <PriorityChip priority={item.priority} />}
               </td>
               <td className="px-3 py-3 text-right tabular-nums">{brl(estimatedTotal(item))}</td>
               <td className="px-3 py-3 text-right tabular-nums">{brl(item.paid_price)}</td>

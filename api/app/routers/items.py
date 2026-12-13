@@ -20,6 +20,9 @@ def list_items(
     purchased: Annotated[
         bool | None, Query(description="true = comprados, false = pendentes.")
     ] = None,
+    already_owned: Annotated[
+        bool | None, Query(description="true = itens que já tínhamos.")
+    ] = None,
     priority: Annotated[
         list[Priority] | None,
         Query(description="Uma ou mais prioridades (repita o parâmetro)."),
@@ -31,7 +34,14 @@ def list_items(
 ) -> list[ItemOut]:
     """Itens da conta, com filtros, busca por nome e ordenação."""
     items = service.list_items(
-        db, user, room_id=room_id, purchased=purchased, priorities=priority, q=q, sort=sort
+        db,
+        user,
+        room_id=room_id,
+        purchased=purchased,
+        already_owned=already_owned,
+        priorities=priority,
+        q=q,
+        sort=sort,
     )
     return [ItemOut.model_validate(item) for item in items]
 
