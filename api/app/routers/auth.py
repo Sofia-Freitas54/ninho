@@ -8,6 +8,7 @@ from app.schemas.auth import (
     EMAIL_CONFIRMED_MESSAGE,
     GENERIC_REGISTER_MESSAGE,
     GENERIC_RESEND_MESSAGE,
+    ChangePasswordIn,
     EmailIn,
     LoginIn,
     MessageOut,
@@ -81,3 +82,20 @@ def logout(data: RefreshIn, db: DbSession) -> Response:
 def me(user: CurrentUser) -> User:
     """Dados da pessoa logada. Funciona mesmo antes de trocar a senha provisória."""
     return user
+
+
+@router.post("/change-password", response_model=TokenPairOut)
+def change_password(
+    data: ChangePasswordIn,
+    user: CurrentUser,
+    db: DbSession,
+    sender: EmailSenderDep,
+    background: BackgroundTasks,
+) -> TokenPairOut:
+    """Troca a senha. No primeiro acesso é obrigatório trocar a senha provisória.
+
+    Encerra as outras sessões e devolve tokens novos para continuar logado.
+    """
+    pair, email = service.change_password(db, user, data.current_password, data.new_password)
+    background.add_task(sender.send, email)
+    return pair

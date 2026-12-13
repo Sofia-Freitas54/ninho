@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.email.sender import Email
-from app.email.templates import resend_confirmation_email, welcome_email
+from app.email.templates import (
+    password_changed_email,
+    resend_confirmation_email,
+    welcome_email,
+)
 from app.errors import bad_request, forbidden, unauthorized
 from app.models import AuthToken, AuthTokenType, User
 from app.schemas.auth import TokenPairOut
@@ -18,6 +22,7 @@ from app.security.passwords import (
     hash_password,
     is_temp_password_expired,
     temp_password_expires_at,
+    validate_new_password,
     verify_password,
 )
 from app.security.tokens import hash_token, new_token
@@ -216,3 +221,32 @@ def logout(db: Session, refresh_token: str) -> None:
     if found is not None:
         found.used_at = _now()
         db.commit()
+
+
+def set_new_password(db: Session, user: User, new_password: str) -> None:
+    """Salva a senha nova e encerra todas as sessões abertas."""
+    user.password_hash = hash_password(new_password)
+    user.must_change_password = False
+    user.temp_password_expires_at = None
+    revoke_refresh_tokens(db, user)
+
+
+def check_new_password(new_password: str, *, previous: str | None, is_temp: bool) -> None:
+    problems = validate_new_password(new_password, temp_password=previous if is_temp else None)
+    if not is_temp and previous is not None and new_password == previous:
+        problems.append("A senha nova precisa ser diferente da atual.")
+    if problems:
+        raise bad_request("weak_password", " ".join(problems), problems=problems)
+
+
+def change_password(
+    db: Session, user: User, current_password: str, new_password: str
+) -> tuple[TokenPairOut, Email]:
+    """Troca a senha (obrigatório no primeiro acesso). Devolve um par de tokens novo."""
+    if not verify_password(current_password, user.password_hash):
+        raise bad_request("invalid_current_password", "A senha atual está incorreta.")
+    check_new_password(new_password, previous=current_password, is_temp=user.must_change_password)
+    set_new_password(db, user, new_password)
+    pair = issue_token_pair(db, user)
+    db.commit()
+    return pair, password_changed_email(to=user.email, name=user.name)

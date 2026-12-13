@@ -30,3 +30,15 @@ def register_and_confirm(client, outbox, email: str = "ana@exemplo.com", name: s
 
 def login(client, email: str, password: str):  # noqa: ANN001, ANN201
     return client.post("/api/v1/auth/login", json={"email": email, "password": password})
+
+
+def auth(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
+
+
+def change_password(client, access_token: str, current: str, new: str):  # noqa: ANN001, ANN201
+    return client.post(
+        "/api/v1/auth/change-password",
+        json={"current_password": current, "new_password": new},
+        headers=auth(access_token),
+    )

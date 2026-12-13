@@ -1,6 +1,10 @@
 """Dependências de autenticação para as rotas.
 
-- `CurrentUser`: qualquer pessoa logada (token de acesso válido).
+- `CurrentUser`: qualquer pessoa logada (token de acesso válido). Só para `me`,
+  `change-password` e `logout`.
+- `ActiveUser`: logada E já trocou a senha provisória. É o padrão para todas as
+  outras rotas protegidas; senão responde 403 `password_change_required` e o site/app
+  abrem a tela de senha nova.
 - Rotas novas (cômodos, itens) devem exigir login. Só `health` e `auth` ficam abertas.
 """
 
@@ -10,7 +14,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.db import DbSession
-from app.errors import unauthorized
+from app.errors import forbidden, unauthorized
 from app.models import User
 from app.security.jwt import InvalidAccessToken, decode_access_token
 
@@ -38,3 +42,12 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_active_user(user: CurrentUser) -> User:
+    if user.must_change_password:
+        raise forbidden("password_change_required", "Crie uma senha nova antes de continuar.")
+    return user
+
+
+ActiveUser = Annotated[User, Depends(get_active_user)]

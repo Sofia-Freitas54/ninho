@@ -48,3 +48,8 @@ class TokenPairOut(BaseModel):
     token_type: str = "bearer"
     expires_in: int  # segundos até o token de acesso vencer
     must_change_password: bool
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=1, max_length=256)
