@@ -12,6 +12,13 @@ Formato: `tipo(escopo): descrição`, com a descrição no imperativo, em pt-BR 
 - Corpo opcional com o porquê e os detalhes, em linhas de até 72 caracteres
 - Não reescreva histórico que já foi enviado
 
+## Branches, PRs e aprovação
+
+- Nada de commit direto na `main`. Cada card ou feature ganha a sua branch (`feat/nin-74-ja-temos`, `fix/nin-80-...`), com commits pequenos e um PR para a `main`
+- Quando o trabalho de vários cards mexe nos mesmos arquivos, use branches empilhadas: cada uma sai da anterior e o PR aponta para ela
+- Cada commit diz no corpo, em tópicos, o que foi feito nele
+- **Antes de qualquer commit ou push, a Sofia testa e aprova.** Deixe as mudanças sem commit, com a API e o site rodando, explique o que mudou e como testar, e espere o "pode commitar" dela
+
 Exemplos:
 
 ```

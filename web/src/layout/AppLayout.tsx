@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { useAuth } from '../auth/AuthContext';
 import { IconChart, IconList, IconLogout, IconPlus, IconRooms } from '../components/icons';
 import { Logo } from '../components/Logo';
 import { useRooms } from '../enxoval/queries';
+import { useToast } from '../toast/ToastContext';
 
 const NAV = [
   { to: '/', label: 'Itens', icon: IconList, end: true },
@@ -19,6 +21,12 @@ const NAV = [
  */
 export function AppLayout() {
   const { pathname } = useLocation();
+  // No celular, os avisos sobem para não cobrir a barra inferior e o botão Novo item
+  const { setBottomNav } = useToast();
+  useEffect(() => {
+    setBottomNav(true);
+    return () => setBottomNav(false);
+  }, [setBottomNav]);
   const inForm = pathname.startsWith('/itens/');
 
   return (
