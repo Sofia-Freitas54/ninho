@@ -30,8 +30,10 @@ export default function ItemForm() {
   const update = useUpdateItem(id ?? '');
   const editing = Boolean(id);
 
-  // Volta para a lista como ela estava (filtros na URL)
-  const close = () => navigate({ pathname: '/', search: (state as { from?: string })?.from ?? '' });
+  // Volta para onde estava: a lista (com os filtros) ou outra tela, como o Resumo
+  const back = state as { from?: string; back?: string } | null;
+  const close = () =>
+    back?.back ? navigate(back.back) : navigate({ pathname: '/', search: back?.from ?? '' });
 
   const form = useForm<ItemFormValues>({
     resolver: zodResolver(itemFormSchema),
