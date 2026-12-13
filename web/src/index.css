@@ -15,6 +15,9 @@
   --color-background: #f4efe3;
   --color-surface: #ffffff;
 
+  /* Erro (terracota): mensagens, campo inválido, excluir */
+  --color-terracota: #a0452f;
+
   /* Fonte provisória */
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
