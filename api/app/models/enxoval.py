@@ -71,6 +71,8 @@ class Item(Base):
     quantity: Mapped[int] = mapped_column(default=1, server_default=text("1"))
     estimated_price: Mapped[Decimal | None] = mapped_column(Money)
     paid_price: Mapped[Decimal | None] = mapped_column(Money)
+    # Loja física, para compras presenciais (texto livre)
+    store_name: Mapped[str | None] = mapped_column(String(200))
     store_url: Mapped[str | None] = mapped_column(String(2048))
     priority: Mapped[Priority] = mapped_column(
         Enum(Priority, name="item_priority", values_callable=lambda e: [m.value for m in e]),

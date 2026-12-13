@@ -206,3 +206,19 @@ def test_itens_que_ja_temos(client, outbox) -> None:  # noqa: ANN001
     )
     assert sala["owned_count"] == 1
     assert sala["purchased_count"] == 1
+
+
+def test_loja_fisica(client, outbox) -> None:  # noqa: ANN001
+    headers = active_user(client, outbox)
+    sala = _rooms(client, headers)["Sala"]
+    item = _add(client, headers, sala, "Cortina", store_name="  Tok&Stok do Shopping  ")
+    assert item["store_name"] == "Tok&Stok do Shopping"
+    assert item["store_url"] is None
+
+    limpo = client.patch(f"{ITEMS}/{item['id']}", json={"store_name": "  "}, headers=headers)
+    assert limpo.json()["store_name"] is None
+
+    longo = client.post(
+        ITEMS, json={"room_id": sala, "name": "Rack", "store_name": "x" * 201}, headers=headers
+    )
+    assert longo.status_code == 422

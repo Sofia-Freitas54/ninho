@@ -28,6 +28,14 @@ def _http_url(value: str | None) -> str | None:
 StoreUrl = Annotated[str | None, Field(max_length=2048), AfterValidator(_http_url)]
 
 
+def _blank_to_none(value: str | None) -> str | None:
+    return value.strip() or None if value is not None else None
+
+
+# Loja física (compra presencial): texto livre, até 200 caracteres
+StoreName = Annotated[str | None, Field(max_length=200), AfterValidator(_blank_to_none)]
+
+
 # ---------- Cômodos ----------
 
 
@@ -69,6 +77,7 @@ class ItemBase(BaseModel):
     estimated_price: Money | None = None
     paid_price: Money | None = None
     store_url: StoreUrl = None
+    store_name: StoreName = None
     priority: Priority = Priority.MEDIA
     purchased: bool = False
     purchased_at: date | None = None
@@ -91,6 +100,7 @@ class ItemUpdate(BaseModel):
     estimated_price: Money | None = None
     paid_price: Money | None = None
     store_url: StoreUrl = None
+    store_name: StoreName = None
     priority: Priority | None = None
     purchased: bool | None = None
     purchased_at: date | None = None
@@ -109,6 +119,7 @@ class ItemOut(BaseModel):
     estimated_price: Decimal | None
     paid_price: Decimal | None
     store_url: str | None
+    store_name: str | None
     priority: Priority
     purchased: bool
     purchased_at: date | None
