@@ -5,7 +5,8 @@
 - `ActiveUser`: logada E já trocou a senha provisória. É o padrão para todas as
   outras rotas protegidas; senão responde 403 `password_change_required` e o site/app
   abrem a tela de senha nova.
-- Rotas novas (cômodos, itens) devem exigir login. Só `health` e `auth` ficam abertas.
+- Cômodos e itens usam `Owner` (app/services/ownership.py): ActiveUser + lista inicial de
+  cômodos criada no primeiro acesso. Só `health` e `auth` ficam abertas.
 """
 
 from typing import Annotated

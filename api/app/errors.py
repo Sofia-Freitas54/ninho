@@ -25,3 +25,11 @@ def unauthorized(code: str, message: str) -> ApiError:
 
 def forbidden(code: str, message: str) -> ApiError:
     return ApiError(status.HTTP_403_FORBIDDEN, code, message)
+
+
+def not_found(code: str, message: str) -> ApiError:
+    return ApiError(status.HTTP_404_NOT_FOUND, code, message)
+
+
+def conflict(code: str, message: str, **extra: object) -> ApiError:
+    return ApiError(status.HTTP_409_CONFLICT, code, message, **extra)
