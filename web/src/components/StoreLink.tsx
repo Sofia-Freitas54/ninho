@@ -7,10 +7,10 @@ export function StoreLink({ url, className = '' }: { url: string; className?: st
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`text-moss inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline ${className}`}
+      className={`text-moss hover:text-evergreen inline-flex items-center gap-1 font-semibold underline-offset-4 transition-colors hover:underline ${className}`}
     >
+      <IconExternal className="size-3.5 shrink-0" />
       ver loja
-      <IconExternal className="size-3.5" />
       <span className="sr-only">(abre em nova aba)</span>
     </a>
   );

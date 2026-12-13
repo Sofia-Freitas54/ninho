@@ -21,7 +21,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
           type="button"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={`h-9 flex-1 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors sm:flex-none sm:px-4 ${
+          className={`h-9 flex-1 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-200 active:scale-95 sm:flex-none sm:px-4 ${
             value === option.value ? 'bg-lime text-evergreen' : 'text-moss hover:text-evergreen'
           }`}
         >

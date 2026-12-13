@@ -96,3 +96,35 @@ export const IconStore = (p: P) => (
     <path d="M4 10v10h16V10M3 6l1.5-3h15L21 6v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V6ZM10 20v-5h4v5" />
   </svg>
 );
+export const IconPot = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 10h18M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M2 10h1M21 10h1M9 6V4M12 6V3M15 6V4" />
+  </svg>
+);
+export const IconSofa = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4ZM6 19v2M18 19v2" />
+  </svg>
+);
+export const IconBed = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5a1.5 1.5 0 1 0 0-.01" />
+  </svg>
+);
+export const IconBath = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2ZM6 12V5a2 2 0 0 1 3.5-1.3M7 19l-1 2M17 19l1 2" />
+  </svg>
+);
+export const IconWasher = (p: P) => (
+  <svg {...base} {...p}>
+    <rect x="4" y="3" width="16" height="18" rx="2" />
+    <circle cx="12" cy="13" r="4" />
+    <path d="M8 6h.01M11 6h.01" />
+  </svg>
+);
+export const IconDoor = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01" />
+  </svg>
+);

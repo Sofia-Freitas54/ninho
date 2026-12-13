@@ -10,6 +10,8 @@ type Props = {
   children: ReactNode;
   action?: { label: string; onClick: () => void };
   onClose: () => void;
+  /** Saindo: toca a animação de saída antes de sumir. */
+  leaving?: boolean;
 };
 
 const ICONS = {
@@ -22,13 +24,17 @@ const ICONS = {
  * Aviso flutuante (fundo branco, borda sage). Fica dentro do ToastViewport, que posiciona
  * no canto inferior direito (computador) ou embaixo, na largura toda (celular).
  */
-export function Toast({ tone = 'success', children, action, onClose }: Props) {
+export function Toast({ tone = 'success', children, action, onClose, leaving = false }: Props) {
   const { Icon, className } = ICONS[tone];
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       aria-live={tone === 'error' ? 'assertive' : 'polite'}
-      className={`bg-surface text-evergreen pointer-events-auto flex w-full items-start gap-3 rounded-2xl border p-4 shadow-[0_8px_24px_rgba(31,59,46,0.12)] motion-safe:animate-[toast-in_250ms_ease-out] ${tone === 'error' ? 'border-terracota/50' : 'border-sage'}`}
+      className={`bg-surface text-evergreen pointer-events-auto flex w-full items-start gap-3 rounded-2xl border p-4 shadow-[0_8px_24px_rgba(31,59,46,0.12)] ${
+        leaving
+          ? 'motion-safe:animate-[toast-out_150ms_ease-in_forwards]'
+          : 'motion-safe:animate-[toast-in_250ms_ease-out]'
+      } ${tone === 'error' ? 'border-terracota/50' : 'border-sage'}`}
     >
       <span
         aria-hidden="true"

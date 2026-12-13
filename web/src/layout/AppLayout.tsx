@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { IconChart, IconList, IconLogout, IconPlus, IconRooms } from '../components/icons';
 import { Logo } from '../components/Logo';
 import { useRooms } from '../enxoval/queries';
+import { roomIcon } from '../lib/roomIcon';
 import { useToast } from '../toast/ToastContext';
 
 const NAV = [
@@ -33,7 +34,7 @@ export function AppLayout() {
 
   return (
     <div className="bg-background text-evergreen min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
-      <Sidebar newItem={newItem} from={search} />
+      <Sidebar />
       <div className="min-w-0 pb-40 lg:pb-12">
         <Outlet />
       </div>
@@ -41,7 +42,7 @@ export function AppLayout() {
         <Link
           to={newItem}
           state={{ from: search }}
-          className="bg-moss focus-visible:outline-moss fixed right-5 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 inline-flex h-14 items-center gap-2 rounded-full px-6 font-semibold text-white shadow-[0_8px_24px_rgba(31,59,46,0.25)] hover:bg-[#33502f] focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+          className="bg-moss focus-visible:outline-moss fixed right-5 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 inline-flex h-14 items-center gap-2 rounded-full px-6 font-semibold text-white shadow-[0_8px_24px_rgba(31,59,46,0.25)] transition-[background-color,transform] duration-150 hover:bg-[#33502f] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 motion-safe:animate-[fade-in_200ms_ease-out] lg:hidden"
         >
           <IconPlus className="size-5" />
           Novo item
@@ -80,15 +81,10 @@ function BottomNav() {
   );
 }
 
-function Sidebar({
-  newItem,
-  from,
-}: {
-  newItem: { pathname: string; search: string };
-  from: string;
-}) {
+function Sidebar() {
   const { user, logout } = useAuth();
   const rooms = useRooms();
+  const activeRoom = new URLSearchParams(useLocation().search).get('comodo');
 
   return (
     <aside className="bg-surface border-beige sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r px-5 py-8 lg:flex">
@@ -105,27 +101,20 @@ function Sidebar({
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `flex h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
-                    isActive ? 'bg-lime text-evergreen' : 'text-moss hover:bg-background'
+                  `group flex h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors duration-150 ${
+                    isActive
+                      ? 'bg-lime text-evergreen'
+                      : 'text-moss hover:bg-background hover:text-evergreen'
                   }`
                 }
               >
-                <Icon className="size-5" />
+                <Icon className="size-5 transition-transform duration-150 motion-safe:group-hover:scale-110" />
                 {label}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
-
-      <Link
-        to={newItem}
-        state={{ from }}
-        className="bg-moss inline-flex h-12 items-center justify-center gap-2 rounded-full font-semibold text-white hover:bg-[#33502f]"
-      >
-        <IconPlus className="size-5" />
-        Novo item
-      </Link>
 
       <section aria-labelledby="sidebar-comodos" className="flex flex-col gap-2">
         <h2
@@ -135,17 +124,27 @@ function Sidebar({
           Cômodos
         </h2>
         <ul className="flex flex-col">
-          {rooms.data?.map((room) => (
-            <li key={room.id}>
-              <Link
-                to={`/?comodo=${room.id}`}
-                className="hover:bg-background flex h-10 items-center justify-between rounded-xl px-3 text-sm"
-              >
-                <span className="truncate">{room.name}</span>
-                <span className="text-moss tabular-nums">{room.item_count}</span>
-              </Link>
-            </li>
-          ))}
+          {rooms.data?.map((room) => {
+            const Icon = roomIcon(room.name);
+            const active = room.id === activeRoom;
+            return (
+              <li key={room.id}>
+                <Link
+                  to={`/?comodo=${room.id}`}
+                  aria-current={active ? 'page' : undefined}
+                  className={`group flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-150 ${
+                    active ? 'bg-lime/60 font-semibold' : 'hover:bg-background'
+                  }`}
+                >
+                  <Icon className="text-moss size-4 shrink-0 transition-transform duration-150 group-hover:scale-110" />
+                  <span className="flex-1 truncate transition-transform duration-150 motion-safe:group-hover:translate-x-0.5">
+                    {room.name}
+                  </span>
+                  <span className="text-moss tabular-nums">{room.item_count}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
