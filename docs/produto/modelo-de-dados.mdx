@@ -36,40 +36,42 @@ erDiagram
 | token_hash | texto | nunca o token em texto |
 | expires_at / used_at / created_at | data e hora | |
 
-## rooms (cômodos)
+## rooms (cômodos, Sprint 3)
 
 | Campo | Tipo | Regra |
 | --- | --- | --- |
 | id | UUID | chave primária |
 | user_id | UUID | dono do cômodo |
 | name | texto (até 80) | obrigatório, único por usuário |
-| icon | texto | opcional |
+| icon | texto (até 40) | opcional |
 | position | inteiro | ordem de exibição |
 | created_at / updated_at | data e hora | automáticos |
 
-Lista inicial sugerida: Cozinha, Sala, Quarto, Banheiro, Área de serviço.
+A lista inicial (Cozinha, Sala, Quarto, Banheiro, Área de serviço) é criada no primeiro acesso de cada conta. `users.rooms_seeded_at` marca que já foi criada, para não voltar se a pessoa apagar tudo.
 
-## items (itens)
+## items (itens, Sprint 3)
 
 | Campo | Tipo | Regra |
 | --- | --- | --- |
 | id | UUID | chave primária |
-| room_id | UUID | obrigatório; ao excluir o cômodo, mover ou excluir os itens |
+| user_id | UUID | dono do item (toda consulta filtra por ele) |
+| room_id | UUID | obrigatório; excluir o cômodo exige mover ou excluir os itens |
 | name | texto (até 120) | obrigatório |
 | quantity | inteiro | padrão 1, maior que 0 |
 | estimated_price | decimal(12,2) | valor unitário estimado, opcional, ≥ 0 |
-| actual_price | decimal(12,2) | total pago, preenchido ao comprar, ≥ 0 |
-| purchase_url | texto | opcional, http ou https |
-| priority | enum | alta, média, baixa; padrão média |
+| paid_price | decimal(12,2) | total pago, preenchido ao comprar, ≥ 0 |
+| store_url | texto | opcional, http ou https |
+| priority | enum | `alta`, `media`, `baixa`; padrão `media` |
 | purchased | booleano | padrão falso |
 | purchased_at | data | data da compra |
 | planned_date | data | opcional, quando pretende comprar |
 | notes | texto | opcional |
+| position | inteiro | ordem dentro do cômodo |
 | created_at / updated_at | data e hora | automáticos |
 
 ## Cálculos do resumo
 
 - **Estimado** = soma de `estimated_price × quantity`.
-- **Gasto** = soma de `actual_price` dos itens comprados.
+- **Gasto** = soma de `paid_price` dos itens comprados.
 - **Falta** = estimado dos itens ainda não comprados.
 - **Progresso** = itens comprados ÷ total de itens.

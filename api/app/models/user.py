@@ -28,6 +28,8 @@ class User(Base):
     email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     must_change_password: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
     temp_password_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Quando a lista inicial de cômodos foi criada (uma vez só, no primeiro acesso)
+    rooms_seeded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
