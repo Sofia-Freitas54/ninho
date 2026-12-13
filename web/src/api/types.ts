@@ -15,3 +15,8 @@ export type Item = Schemas['ItemOut'];
 export type ItemCreate = Schemas['ItemCreate'];
 export type ItemUpdate = Schemas['ItemUpdate'];
 export type Priority = Schemas['Priority'];
+
+export type Summary = Schemas['Summary'];
+export type Totals = Schemas['Totals'];
+export type RoomSummary = Schemas['RoomSummary'];
+export type PrioritySummary = Schemas['PrioritySummary'];
