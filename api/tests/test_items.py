@@ -158,3 +158,51 @@ def test_mover_item_de_comodo_e_excluir_comodo_com_itens(client, outbox) -> None
     quarto = f"/api/v1/rooms/{rooms['Quarto']}"
     assert client.delete(quarto, params={"items": "delete"}, headers=headers).status_code == 204
     assert client.get(f"{ITEMS}/{item['id']}", headers=headers).status_code == 404
+
+
+def test_itens_que_ja_temos(client, outbox) -> None:  # noqa: ANN001
+    headers = active_user(client, outbox)
+    rooms = _rooms(client, headers)
+    tinha = _add(client, headers, rooms["Sala"], "Sofá", already_owned=True)
+    assert tinha["already_owned"] is True
+    assert tinha["purchased"] is False
+    assert tinha["purchased_at"] is None
+
+    # Marcar comprado tira o "já temos"; marcar "já temos" limpa a compra
+    item = _add(client, headers, rooms["Sala"], "Tapete")
+    comprado = client.patch(
+        f"{ITEMS}/{item['id']}", json={"purchased": True, "paid_price": "200.00"}, headers=headers
+    ).json()
+    assert comprado["purchased_at"] is not None
+    ja_tinha = client.patch(
+        f"{ITEMS}/{item['id']}", json={"already_owned": True}, headers=headers
+    ).json()
+    assert ja_tinha["already_owned"] is True
+    assert ja_tinha["purchased"] is False
+    assert ja_tinha["paid_price"] is None
+    assert ja_tinha["purchased_at"] is None
+    de_novo = client.patch(
+        f"{ITEMS}/{tinha['id']}", json={"purchased": True}, headers=headers
+    ).json()
+    assert de_novo["already_owned"] is False
+
+    # Os dois juntos não dá
+    resposta = client.post(
+        ITEMS,
+        json={"room_id": rooms["Sala"], "name": "Rack", "purchased": True, "already_owned": True},
+        headers=headers,
+    )
+    assert resposta.status_code == 400
+    assert resposta.json()["detail"]["code"] == "owned_and_purchased"
+
+    # Filtro e contagem por cômodo
+    names = [
+        i["name"]
+        for i in client.get(ITEMS, params={"already_owned": "true"}, headers=headers).json()
+    ]
+    assert names == ["Tapete"]
+    sala = next(
+        r for r in client.get("/api/v1/rooms", headers=headers).json() if r["name"] == "Sala"
+    )
+    assert sala["owned_count"] == 1
+    assert sala["purchased_count"] == 1

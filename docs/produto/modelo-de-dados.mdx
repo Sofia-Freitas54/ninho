@@ -64,6 +64,7 @@ A lista inicial (Cozinha, Sala, Quarto, Banheiro, Área de serviço) é criada n
 | priority | enum | `alta`, `media`, `baixa`; padrão `media` |
 | purchased | booleano | padrão falso |
 | purchased_at | data | data da compra |
+| already_owned | booleano | padrão falso; item que a casa já tem |
 | planned_date | data | opcional, quando pretende comprar |
 | notes | texto | opcional |
 | position | inteiro | ordem dentro do cômodo |
@@ -74,4 +75,4 @@ A lista inicial (Cozinha, Sala, Quarto, Banheiro, Área de serviço) é criada n
 - **Estimado** = soma de `estimated_price × quantity`.
 - **Gasto** = soma de `paid_price` dos itens comprados.
 - **Falta** = estimado dos itens ainda não comprados.
-- **Progresso** = itens comprados ÷ total de itens.
+- **Progresso** = (itens comprados + itens que já temos) ÷ total de itens. Itens que já temos não entram no gasto nem no estimado.

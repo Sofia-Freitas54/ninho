@@ -5,7 +5,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 
 import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
-import { PillRadioGroup, SelectField, TextAreaField } from '../components/Fields';
+import { PillRadioGroup, SelectField, SwitchField, TextAreaField } from '../components/Fields';
 import { ErrorState, LoadingState } from '../components/States';
 import { TextField } from '../components/TextField';
 import { useCreateItem, useItem, useRooms, useUpdateItem } from '../enxoval/queries';
@@ -56,6 +56,7 @@ export default function ItemForm() {
     else create.mutate({ ...body, purchased: false }, { onSuccess: close });
   });
   const priority = useWatch({ control: form.control, name: 'priority' });
+  const owned = useWatch({ control: form.control, name: 'already_owned' });
 
   const footer = (
     <>
@@ -91,14 +92,22 @@ export default function ItemForm() {
             ))}
           </SelectField>
 
+          <SwitchField
+            label="Já temos este item"
+            description="Conta como pronto no enxoval e fica fora do gasto."
+            {...form.register('already_owned')}
+          />
+
           <div className="grid grid-cols-2 gap-4">
-            <TextField
-              label="Valor estimado (R$)"
-              inputMode="decimal"
-              placeholder="0,00"
-              error={errors.estimated_price?.message}
-              {...form.register('estimated_price')}
-            />
+            {!owned && (
+              <TextField
+                label="Valor estimado (R$)"
+                inputMode="decimal"
+                placeholder="0,00"
+                error={errors.estimated_price?.message}
+                {...form.register('estimated_price')}
+              />
+            )}
             <TextField
               label="Quantidade"
               type="number"
@@ -109,28 +118,32 @@ export default function ItemForm() {
             />
           </div>
 
-          <TextField
-            label="Data prevista"
-            type="date"
-            error={errors.planned_date?.message}
-            {...form.register('planned_date')}
-          />
+          {!owned && (
+            <>
+              <TextField
+                label="Data prevista"
+                type="date"
+                error={errors.planned_date?.message}
+                {...form.register('planned_date')}
+              />
 
-          <TextField
-            label="Link da loja"
-            type="url"
-            inputMode="url"
-            placeholder="https://"
-            error={errors.store_url?.message}
-            {...form.register('store_url')}
-          />
+              <TextField
+                label="Link da loja"
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                error={errors.store_url?.message}
+                {...form.register('store_url')}
+              />
 
-          <PillRadioGroup
-            legend="Prioridade"
-            options={PRIORITIES}
-            value={priority}
-            inputProps={form.register('priority')}
-          />
+              <PillRadioGroup
+                legend="Prioridade"
+                options={PRIORITIES}
+                value={priority}
+                inputProps={form.register('priority')}
+              />
+            </>
+          )}
 
           <TextAreaField
             label="Observações"

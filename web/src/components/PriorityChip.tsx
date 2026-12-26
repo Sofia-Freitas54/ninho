@@ -23,3 +23,8 @@ const STYLES: Record<Priority, string> = {
 export function PriorityChip({ priority }: { priority: Priority }) {
   return <Chip className={STYLES[priority]}>{PRIORITY_LABEL[priority]}</Chip>;
 }
+
+/** Selo dos itens que a casa já tem. */
+export function OwnedChip() {
+  return <Chip className="bg-background text-moss border-sage">Já temos</Chip>;
+}

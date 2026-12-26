@@ -774,6 +774,24 @@
             "description": "true = comprados, false = pendentes."
           },
           {
+            "name": "already_owned",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true = itens que já tínhamos.",
+              "title": "Already Owned"
+            },
+            "description": "true = itens que já tínhamos."
+          },
+          {
             "name": "priority",
             "in": "query",
             "required": false,
@@ -1179,6 +1197,11 @@
             ],
             "title": "Purchased At"
           },
+          "already_owned": {
+            "type": "boolean",
+            "title": "Already Owned",
+            "default": false
+          },
           "planned_date": {
             "anyOf": [
               {
@@ -1294,6 +1317,10 @@
             ],
             "title": "Purchased At"
           },
+          "already_owned": {
+            "type": "boolean",
+            "title": "Already Owned"
+          },
           "planned_date": {
             "anyOf": [
               {
@@ -1344,6 +1371,7 @@
           "priority",
           "purchased",
           "purchased_at",
+          "already_owned",
           "planned_date",
           "notes",
           "position",
@@ -1466,6 +1494,17 @@
               }
             ],
             "title": "Purchased At"
+          },
+          "already_owned": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Already Owned"
           },
           "planned_date": {
             "anyOf": [
@@ -1637,6 +1676,11 @@
           "purchased_count": {
             "type": "integer",
             "title": "Purchased Count",
+            "default": 0
+          },
+          "owned_count": {
+            "type": "integer",
+            "title": "Owned Count",
             "default": 0
           },
           "created_at": {

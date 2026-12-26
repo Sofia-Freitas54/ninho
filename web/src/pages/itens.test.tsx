@@ -61,7 +61,7 @@ describe('lista de itens', () => {
     const progresso = screen.getByRole('region', { name: 'Progresso do enxoval' });
     expect(within(progresso).getByText('R$ 89,90')).toBeInTheDocument(); // gasto
     expect(within(progresso).getByText('R$ 659,90')).toBeInTheDocument(); // 459,90 + 100 + 2×50
-    expect(within(progresso).getByText('1 de 3 itens comprados')).toBeInTheDocument();
+    expect(within(progresso).getByText('1 de 3 itens prontos')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
 
     // tabela do computador
@@ -85,6 +85,27 @@ describe('lista de itens', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  it('itens que já temos contam como prontos e têm filtro próprio', async () => {
+    const sofa = { ...ITEM, id: 'i4', room_id: 'r2', name: 'Sofá', already_owned: true };
+    logado({
+      'GET /items': () => json([...ITEMS, sofa]),
+      'GET /rooms': () => json([ROOMS[0], { ...ROOMS[1], item_count: 2, owned_count: 1 }]),
+    });
+    renderApp('/');
+    const quarto = await screen.findByRole('region', { name: 'Quarto' });
+    expect(within(quarto).getByRole('img', { name: 'Sofá: já temos' })).toBeInTheDocument();
+    expect(within(quarto).getByText('1/2')).toBeInTheDocument();
+    const progresso = screen.getByRole('region', { name: 'Progresso do enxoval' });
+    expect(within(progresso).getByText('2 de 4 itens prontos · 1 já tínhamos')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Já temos' }));
+    expect(within(quarto).getByText('Sofá')).toBeInTheDocument();
+    expect(within(quarto).queryByText('Lençol')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pendentes' }));
+    expect(within(quarto).queryByText('Sofá')).not.toBeInTheDocument();
   });
 
   it('filtra por cômodo pela barra lateral', async () => {
@@ -130,10 +151,33 @@ describe('pop-up de item', () => {
       store_url: 'https://loja.com/edredom',
       priority: 'alta',
       notes: null,
+      already_owned: false,
       purchased: false,
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await screen.findByText('“Jogo de panelas” adicionado.')).toBeInTheDocument();
+  });
+
+  it('"já temos" esconde os campos de compra', async () => {
+    const { calls } = logado({
+      'POST /items': () => json({ ...ITEM, id: 'novo', name: 'Sofá', already_owned: true }, 201),
+    });
+    renderApp('/itens/novo');
+    const dialog = await screen.findByRole('dialog', { name: 'Novo item' });
+    await userEvent.type(await within(dialog).findByLabelText('Nome do item'), 'Sofá');
+    await userEvent.click(within(dialog).getByRole('switch', { name: /Já temos este item/ }));
+    expect(within(dialog).queryByLabelText('Valor estimado (R$)')).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Link da loja')).not.toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar item' }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.key === 'POST /items')?.body).toMatchObject({
+        name: 'Sofá',
+        already_owned: true,
+        purchased: false,
+        estimated_price: null,
+      }),
+    );
   });
 
   it('erro ao salvar aparece no aviso', async () => {

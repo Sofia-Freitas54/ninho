@@ -51,14 +51,15 @@ export const useCreateItem = () =>
 | `TextField` | Rótulo acima, caixa de 48 px, raio 12, borda Sage, foco Moss 2 px, erro terracota abaixo. Senha ganha "Mostrar/Esconder" |
 | `SelectField` / `TextAreaField` | Mesmo padrão do `TextField` |
 | `PillRadioGroup` | Escolha única em pílulas (prioridade), com rádios de verdade por baixo |
-| `SegmentedControl` | Filtro em pílulas (Todos / Pendentes / Comprados); a ativa fica lima |
+| `SwitchField` | Chave liga/desliga com rótulo e explicação ("Já temos este item"), checkbox de verdade por baixo |
+| `SegmentedControl` | Filtro em pílulas (Todos / Pendentes / Comprados / Já temos); a ativa fica lima |
 
 ## Enxoval
 
 | Componente | Visual |
 | --- | --- |
-| `Chip` / `PriorityChip` | Pílula de 24 px. Alta: Evergreen com texto branco. Média: Lime. Baixa: contorno Sage. O nome sempre aparece escrito |
-| `ItemCheckbox` | 28 px. Pendente: borda Sage. Comprado: Leaf com check branco (nome riscado em Moss) |
+| `Chip` / `PriorityChip` / `OwnedChip` | Pílula de 24 px. Alta: Evergreen com texto branco. Média: Lime. Baixa: contorno Sage. "Já temos": fundo bege, contorno Sage. O nome sempre aparece escrito |
+| `ItemCheckbox` | 28 px. Pendente: borda Sage. Comprado: Leaf com check branco (nome riscado em Moss). Já temos: Sage com check branco |
 | `ProgressBar` | Trilho Lime, preenchimento Leaf, sempre com o número ao lado ("1 de 4 itens comprados") |
 | `StoreLink` | "ver loja", abre em nova aba |
 

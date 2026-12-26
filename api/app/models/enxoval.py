@@ -79,6 +79,8 @@ class Item(Base):
     )
     purchased: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
     purchased_at: Mapped[date | None] = mapped_column(Date)
+    # Item que a pessoa já tinha: conta como pronto, mas não entra no gasto
+    already_owned: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
     planned_date: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
     position: Mapped[int] = mapped_column(default=0, server_default=text("0"))

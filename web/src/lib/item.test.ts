@@ -26,6 +26,7 @@ describe('formulário de item', () => {
     store_url: '',
     priority: 'media' as const,
     notes: '',
+    already_owned: false,
   };
 
   it('campos vazios viram null', () => {
@@ -38,6 +39,23 @@ describe('formulário de item', () => {
       store_url: null,
       priority: 'media',
       notes: null,
+      already_owned: false,
+    });
+  });
+
+  it('item que já temos não leva valor, data nem link', () => {
+    const body = formToApi({
+      ...base,
+      already_owned: true,
+      estimated_price: '50',
+      planned_date: '2027-02-01',
+      store_url: 'https://loja.com/x',
+    });
+    expect(body).toMatchObject({
+      already_owned: true,
+      estimated_price: null,
+      planned_date: null,
+      store_url: null,
     });
   });
 

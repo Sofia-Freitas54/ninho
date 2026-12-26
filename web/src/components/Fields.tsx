@@ -119,3 +119,30 @@ export function PillRadioGroup<T extends string>({
     </fieldset>
   );
 }
+
+type SwitchProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  description?: string;
+  ref?: Ref<HTMLInputElement>;
+};
+
+/** Liga/desliga com rótulo e explicação (ex.: "Já temos este item"). Checkbox de verdade por baixo. */
+export function SwitchField({ label, description, className = '', ...rest }: SwitchProps) {
+  const id = useId();
+  return (
+    <label
+      htmlFor={id}
+      className={`border-sage has-checked:border-leaf has-checked:bg-lime/30 has-focus-visible:outline-moss flex cursor-pointer items-center gap-4 rounded-2xl border-[1.5px] p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${className}`}
+    >
+      <span className="flex flex-1 flex-col">
+        <span className="text-evergreen text-sm font-semibold">{label}</span>
+        {description && <span className="text-moss text-sm">{description}</span>}
+      </span>
+      <input id={id} type="checkbox" role="switch" className="peer sr-only" {...rest} />
+      <span
+        aria-hidden="true"
+        className="bg-beige peer-checked:bg-leaf relative h-7 w-12 shrink-0 rounded-full transition-colors after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+      />
+    </label>
+  );
+}
