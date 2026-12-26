@@ -1,11 +1,14 @@
 import { Outlet } from 'react-router';
 
 import { AuthProvider } from './auth/AuthProvider';
+import { ToastProvider } from './toast/ToastProvider';
 
 export default function Root() {
   return (
-    <AuthProvider>
-      <Outlet />
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <Outlet />
+      </AuthProvider>
+    </ToastProvider>
   );
 }

@@ -1,17 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
 import { authApi } from '../api/auth';
-import { errorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { AuthLayout, FormFooter } from '../components/AuthLayout';
 import { Button } from '../components/Button';
 import { NewPasswordFields } from '../components/NewPasswordFields';
-import { Notice } from '../components/Notice';
 import { TextField } from '../components/TextField';
+import { useNotifiedMutation } from '../toast/useNotifiedMutation';
 import { changePasswordSchema, tempPasswordMemory, type ChangePasswordForm } from '../lib/password';
 
 /** Primeiro acesso: troca a senha provisória por uma senha nova. */
@@ -27,8 +25,9 @@ export default function CriarSenha() {
     defaultValues: { current: remembered ?? '', password: '', confirm: '' },
   });
 
-  const change = useMutation({
+  const change = useNotifiedMutation({
     mutationFn: authApi.changePassword,
+    success: 'Senha salva.',
     onSuccess: async (pair) => {
       tempPasswordMemory.clear();
       await startSession(pair);
@@ -68,7 +67,6 @@ export default function CriarSenha() {
           confirmField={form.register('confirm')}
           errors={form.formState.errors}
         />
-        {change.isError && <Notice tone="error">{errorMessage(change.error)}</Notice>}
         <FormFooter>
           <Button type="submit" loading={change.isPending}>
             Salvar senha

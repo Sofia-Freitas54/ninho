@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -8,8 +7,9 @@ import { ApiError, session } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { AuthLayout, FormFooter } from '../components/AuthLayout';
 import { Button } from '../components/Button';
-import { NewPasswordFields } from '../components/NewPasswordFields';
 import { Notice } from '../components/Notice';
+import { NewPasswordFields } from '../components/NewPasswordFields';
+import { useNotifiedMutation } from '../toast/useNotifiedMutation';
 import { newPasswordSchema, type NewPasswordForm } from '../lib/password';
 
 const LINK_ERRORS = new Set(['token_invalid', 'token_used', 'token_expired']);
@@ -22,14 +22,14 @@ export default function RedefinirSenha() {
     resolver: zodResolver(newPasswordSchema),
     defaultValues: { password: '', confirm: '' },
   });
-  const reset = useMutation({
+  const reset = useNotifiedMutation({
     mutationFn: authApi.resetPassword,
+    success: 'Senha nova criada. Agora é só entrar.',
+    // Link inválido troca a tela inteira; os outros erros aparecem no formulário
+    errorToast: false,
     onSuccess: () => {
       session.clear(); // a API encerra todas as sessões ao trocar a senha
-      navigate('/entrar', {
-        replace: true,
-        state: { message: 'Senha nova criada. Agora é só entrar.' },
-      });
+      navigate('/entrar', { replace: true });
     },
   });
 

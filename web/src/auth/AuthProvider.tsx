@@ -4,11 +4,13 @@ import { useLocation, useNavigate } from 'react-router';
 
 import { authApi } from '../api/auth';
 import { session, type TokenPair } from '../api/client';
+import { useToast } from '../toast/ToastContext';
 import { AuthContext, type AuthContextValue } from './AuthContext';
 
 export const ME_QUERY_KEY = ['auth', 'me'] as const;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const toast = useToast();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -54,7 +56,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.clear();
     queryClient.clear();
     navigate('/entrar', { replace: true });
-  }, [queryClient, navigate]);
+    toast.success('Você saiu da sua conta.');
+  }, [queryClient, navigate, toast]);
 
   const value = useMemo<AuthContextValue>(() => {
     const user = hasSession ? (me.data ?? null) : null;

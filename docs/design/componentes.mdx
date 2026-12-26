@@ -1,58 +1,74 @@
 ---
 title: "Componentes"
-description: "Os blocos que se repetem nas telas da web e do app."
+description: "Os blocos reutilizáveis do site (web/src/components) e como usar cada um."
 icon: "cubes"
 ---
 
-A biblioteca base ainda vai ser escolhida (shadcn/ui, Headless UI ou componentes próprios). Esta página descreve **como cada componente deve ser**, valha a biblioteca que for.
+O site usa **componentes próprios** em `web/src/components`, com as cores do tema (Tailwind v4, `web/src/index.css`). Tela nova deve montar com eles em vez de repetir classes.
 
-## Botões
+## Botões (`Button.tsx`)
 
-| Variante | Visual | Uso |
-| --- | --- | --- |
-| Principal | Fundo Moss, texto branco, raio 10 px | Uma ação principal por tela ("Salvar item", "Entrar") |
-| Secundário | Borda Sage, texto Evergreen, fundo branco | Ações alternativas ("Cancelar") |
-| Fantasma | Sem fundo, texto Moss | Links de ação ("Ver todos") |
-| Perigo | Fundo terracota `#A0452F`, texto branco | Excluir |
+| Componente | Uso |
+| --- | --- |
+| `Button` | Ação em pílula. Variantes `primary` (Moss, texto branco), `secondary` (branco, borda Sage 1,5 px), `danger` (terracota `#A0452F`) e `ghost` (só texto Moss). Tamanhos `lg` 56 px (formulários), `md` 48 px, `sm` 36 px. `loading` troca o ícone por um spinner e desabilita |
+| `ButtonLink` | Link com cara de botão ("+ Novo item") |
+| `IconButton` | Só ícone (fechar, editar, mover). O `label` vira o nome lido pelo leitor de tela |
 
-Altura mínima de **44 px**. Estados: normal, hover (escurece 8%), foco (anel de 2 px), desabilitado (50% de opacidade), carregando (spinner no lugar do ícone).
+Foco: anel Moss de 2 px. Desabilitado: 60 % de opacidade.
 
-## Chips de prioridade
+## Avisos (`toast/`)
 
-| Prioridade | Fundo | Texto |
-| --- | --- | --- |
-| Alta | Beige | Evergreen, com ícone de seta para cima |
-| Média | Lime | Evergreen |
-| Baixa | Branco com borda Sage | Evergreen |
+Toda mudança do app avisa a pessoa no canto inferior direito (no celular, embaixo, na largura toda e acima da barra inferior).
 
-O nome da prioridade sempre aparece escrito: a cor sozinha não basta.
+- `ToastProvider` fica no topo do app; `useToast()` dá `success`, `error`, `show` (com botão de ação) e `dismiss`.
+- Fundo branco, borda Sage (terracota no erro), ícone, botão fechar, `role="status"` (ou `alert` no erro) com `aria-live`.
+- Some sozinho em 4 s (erro em 6 s); no máximo 3 empilhados. Entra subindo com fade em 250 ms, sem animação para quem pede menos movimento.
+- **Mutações usam `useNotifiedMutation`**: chama a API, recarrega as consultas e mostra o aviso de sucesso ou o erro da API. Mutação nova feita com ele ganha o aviso sozinha.
 
-## Card de item
+```tsx
+export const useCreateItem = () =>
+  useNotifiedMutation({
+    mutationFn: itemsApi.create,
+    invalidate: [['rooms'], ['items']],
+    success: (item) => `“${item.name}” adicionado.`,
+  });
+```
 
-- Checkbox de comprado à esquerda (alvo de 44 px).
-- Nome em destaque; prioridade e valores embaixo.
-- Comprado: nome riscado, cor Sage, valor pago no lugar do estimado.
-- Link da loja abre em nova aba.
+## Superfícies e estados
 
-## Barra de progresso
+| Componente | Uso |
+| --- | --- |
+| `Card` | Superfície branca, raio 20, sobre o fundo bege. `padding` `none`, `md` ou `lg` |
+| `Dialog` | Pop-up: no computador centralizado (560 px, raio 24, fundo escurecido 35 %); no celular, folha em tela cheia com rodapé fixo. Fecha no X, Esc e clique fora; prende o foco |
+| `EmptyState` | Título, explicação e um botão, quando não há nada para mostrar |
+| `LoadingState` / `ErrorState` | "Carregando…" e o erro da API em português |
+| `Notice` | Aviso fixo na tela (sucesso em pílula lima, erro terracota) |
 
-Trilho Beige, preenchimento Leaf, altura 8 px (6 px no app), cantos arredondados. Sempre acompanhada do número ("46 de 128").
+## Campos
 
-## Bottom sheet (app)
+| Componente | Uso |
+| --- | --- |
+| `TextField` | Rótulo acima, caixa de 48 px, raio 12, borda Sage, foco Moss 2 px, erro terracota abaixo. Senha ganha "Mostrar/Esconder" |
+| `SelectField` / `TextAreaField` | Mesmo padrão do `TextField` |
+| `PillRadioGroup` | Escolha única em pílulas (prioridade), com rádios de verdade por baixo |
+| `SegmentedControl` | Filtro em pílulas (Todos / Pendentes / Comprados); a ativa fica lima |
 
-Painel que sobe de baixo para ações rápidas: marcar comprado (pede valor real e data), editar, excluir. Alça no topo, fundo branco, cantos de 20 px, fundo da tela escurecido.
+## Enxoval
 
-## Navegação
+| Componente | Visual |
+| --- | --- |
+| `Chip` / `PriorityChip` | Pílula de 24 px. Alta: Evergreen com texto branco. Média: Lime. Baixa: contorno Sage. O nome sempre aparece escrito |
+| `ItemCheckbox` | 28 px. Pendente: borda Sage. Comprado: Leaf com check branco (nome riscado em Moss) |
+| `ProgressBar` | Trilho Lime, preenchimento Leaf, sempre com o número ao lado ("1 de 4 itens comprados") |
+| `StoreLink` | "ver loja", abre em nova aba |
+
+## Navegação (`layout/AppLayout.tsx`)
 
 <Tabs>
-  <Tab title="Web">
-    Barra superior com logo, links (Visão geral, Cômodos, Lista de compras) e o botão "Novo item". No computador largo, pode virar **sidebar** à esquerda; no celular, os links quebram em linha.
+  <Tab title="Celular">
+    Barra inferior com Itens, Cômodos e Resumo (a aba ativa ganha uma pílula Lime) e o botão flutuante "+ Novo item" acima dela.
   </Tab>
-  <Tab title="App">
-    **Barra inferior** com Início, Cômodos, Compras e Perfil, ícone e texto. Botão flutuante "+" acima dela para adicionar item.
+  <Tab title="Computador">
+    Barra lateral branca de 260 px com logo, menu, "Novo item", a lista de cômodos com a contagem de itens e o botão Sair.
   </Tab>
 </Tabs>
-
-## Campos de formulário
-
-Altura 48 px, borda cinza-esverdeada, raio 10 px, rótulo sempre visível acima (nunca só placeholder). Erro: borda e mensagem na cor de erro, abaixo do campo.
