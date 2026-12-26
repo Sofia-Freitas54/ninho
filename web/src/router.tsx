@@ -25,9 +25,15 @@ export const routes: RouteObject[] = [
           {
             element: <AppLayout />,
             children: [
-              { path: '/', element: <Itens /> },
-              { path: '/itens/novo', element: <ItemForm /> },
-              { path: '/itens/:id', element: <ItemForm /> },
+              {
+                path: '/',
+                element: <Itens />,
+                // O formulário de item abre em pop-up por cima da lista
+                children: [
+                  { path: 'itens/novo', element: <ItemForm /> },
+                  { path: 'itens/:id', element: <ItemForm /> },
+                ],
+              },
               { path: '/comodos', element: <Comodos /> },
               { path: '/resumo', element: <Resumo /> },
             ],
