@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { Toast } from '../components/Toast';
+import { exitDelay } from '../lib/motion';
 import { ToastContext, type ToastApi, type ToastOptions } from './ToastContext';
 
-type Item = ToastOptions & { id: number };
+type Item = ToastOptions & { id: number; leaving?: boolean };
 
 const MAX_VISIBLE = 3;
 
@@ -20,7 +21,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback((id: number) => {
     clearTimeout(timers.current.get(id));
     timers.current.delete(id);
-    setToasts((list) => list.filter((t) => t.id !== id));
+    const remove = () => setToasts((list) => list.filter((t) => t.id !== id));
+    const delay = exitDelay(150);
+    if (delay === 0) return remove();
+    setToasts((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+    setTimeout(remove, delay);
   }, []);
 
   const show = useCallback(
@@ -64,6 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <Toast
             key={toast.id}
             tone={toast.tone}
+            leaving={toast.leaving}
             action={
               toast.action && {
                 label: toast.action.label,
