@@ -95,6 +95,7 @@ export const ITEM = {
   purchased: false,
   purchased_at: null,
   already_owned: false,
+  store_name: null,
   planned_date: null,
   notes: null,
   position: 0,

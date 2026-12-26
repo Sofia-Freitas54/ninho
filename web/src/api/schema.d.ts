@@ -397,6 +397,8 @@ export interface components {
             paid_price?: number | string | null;
             /** Store Url */
             store_url?: string | null;
+            /** Store Name */
+            store_name?: string | null;
             /** @default media */
             priority: components["schemas"]["Priority"];
             /**
@@ -445,6 +447,8 @@ export interface components {
             paid_price: string | null;
             /** Store Url */
             store_url: string | null;
+            /** Store Name */
+            store_name: string | null;
             priority: components["schemas"]["Priority"];
             /** Purchased */
             purchased: boolean;
@@ -486,6 +490,8 @@ export interface components {
             paid_price?: number | string | null;
             /** Store Url */
             store_url?: string | null;
+            /** Store Name */
+            store_name?: string | null;
             priority?: components["schemas"]["Priority"] | null;
             /** Purchased */
             purchased?: boolean | null;

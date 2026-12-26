@@ -43,6 +43,7 @@ export const itemFormSchema = z.object({
     (v) => !v || /^https?:\/\/\S+\.\S+/i.test(v),
     'Cole o link completo, começando com http:// ou https://',
   ),
+  store_name: optionalText(200, 'Use no máximo 200 caracteres.'),
   priority: z.enum(['alta', 'media', 'baixa']),
   notes: optionalText(2000, 'Use no máximo 2000 caracteres.'),
   /** "Já temos": item que a casa já tem. Conta como pronto e fica fora do gasto. */
@@ -59,6 +60,7 @@ export function itemToForm(item: Item): ItemFormValues {
     quantity: item.quantity,
     planned_date: item.planned_date ?? '',
     store_url: item.store_url ?? '',
+    store_name: item.store_name ?? '',
     priority: item.priority,
     notes: item.notes ?? '',
     already_owned: item.already_owned,
@@ -73,6 +75,7 @@ export function emptyForm(roomId: string): ItemFormValues {
     quantity: 1,
     planned_date: '',
     store_url: '',
+    store_name: '',
     priority: 'media' as Priority,
     notes: '',
     already_owned: false,
@@ -86,7 +89,7 @@ export type ItemFields = Omit<ItemCreate, 'purchased' | 'paid_price' | 'purchase
 
 /**
  * Valores validados → corpo da API (vazios viram null). Item que já temos não leva
- * valor estimado, data prevista nem link: não vai ser comprado.
+ * valor estimado, data prevista nem loja: não vai ser comprado.
  */
 export function formToApi(values: ItemFormValues): ItemFields {
   const parsed = itemFormSchema.parse(values);
@@ -98,6 +101,7 @@ export function formToApi(values: ItemFormValues): ItemFields {
     quantity: parsed.quantity,
     planned_date: (!owned && parsed.planned_date) || null,
     store_url: (!owned && parsed.store_url) || null,
+    store_name: (!owned && parsed.store_name) || null,
     priority: parsed.priority,
     notes: parsed.notes || null,
     already_owned: owned,

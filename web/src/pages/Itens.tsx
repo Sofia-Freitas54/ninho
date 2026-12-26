@@ -10,7 +10,7 @@ import { OwnedChip, PriorityChip } from '../components/PriorityChip';
 import { ProgressBar } from '../components/ProgressBar';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
-import { StoreLink } from '../components/StoreLink';
+import { StoreLink, StoreName } from '../components/StoreLink';
 import { useItems, useRooms } from '../enxoval/queries';
 import { PageHeader } from '../layout/AppLayout';
 import { brl, dateBR, sumMoney } from '../lib/format';
@@ -199,6 +199,12 @@ function RoomCard({ room, items }: { room: Room; items: Item[] }) {
                       <StoreLink url={item.store_url} />
                     </>
                   )}
+                  {item.store_name && (
+                    <>
+                      {' · '}
+                      <StoreName name={item.store_name} />
+                    </>
+                  )}
                 </p>
               </div>
               {item.already_owned ? <OwnedChip /> : <PriorityChip priority={item.priority} />}
@@ -262,8 +268,13 @@ function ItemsTable({ items, rooms }: { items: Item[]; rooms: Room[] }) {
                 {dateBR(item.purchased ? item.purchased_at : item.planned_date)}
               </td>
               <td className="py-3 pr-6 pl-3">
-                {item.store_url ? (
-                  <StoreLink url={item.store_url} />
+                {item.store_url || item.store_name ? (
+                  <div className="flex flex-col gap-0.5">
+                    {item.store_url && <StoreLink url={item.store_url} />}
+                    {item.store_name && (
+                      <StoreName name={item.store_name} className="max-w-[180px]" />
+                    )}
+                  </div>
                 ) : (
                   <span className="text-moss">—</span>
                 )}

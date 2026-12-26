@@ -136,6 +136,14 @@ export default function ItemForm() {
                 {...form.register('store_url')}
               />
 
+              <TextField
+                label="Loja física (compra presencial)"
+                placeholder="Ex.: Tok&Stok do shopping"
+                maxLength={200}
+                error={errors.store_name?.message}
+                {...form.register('store_name')}
+              />
+
               <PillRadioGroup
                 legend="Prioridade"
                 options={PRIORITIES}
