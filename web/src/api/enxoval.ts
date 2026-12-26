@@ -1,5 +1,14 @@
 import { apiFetch } from './client';
-import type { Item, ItemCreate, ItemUpdate, Priority, Room, RoomCreate, RoomUpdate } from './types';
+import type {
+  Item,
+  ItemCreate,
+  ItemUpdate,
+  Priority,
+  Room,
+  RoomCreate,
+  RoomUpdate,
+  Summary,
+} from './types';
 
 export type ItemSort =
   | 'position'
@@ -59,4 +68,8 @@ export const itemsApi = {
   update: (id: string, data: ItemUpdate) =>
     apiFetch<Item>(`/items/${id}`, { ...auth, method: 'PATCH', body: data }),
   remove: (id: string) => apiFetch<void>(`/items/${id}`, { ...auth, method: 'DELETE' }),
+};
+
+export const summaryApi = {
+  get: () => apiFetch<Summary>('/summary', auth),
 };

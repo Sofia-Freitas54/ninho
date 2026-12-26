@@ -1072,6 +1072,33 @@
           }
         }
       }
+    },
+    "/api/v1/summary": {
+      "get": {
+        "tags": [
+          "resumo"
+        ],
+        "summary": "Get Summary",
+        "description": "Resumo de gastos: total, por cômodo e por prioridade.\n\n- **Estimado**: valor estimado × quantidade. Itens que já temos ficam fora.\n- **Gasto**: soma do valor pago dos itens comprados.\n- **Falta comprar**: estimado dos itens que ainda não foram comprados.\n- **Sem preço**: itens que faltam comprar e ainda não têm valor estimado.",
+        "operationId": "get_summary_api_v1_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1614,6 +1641,48 @@
         ],
         "title": "Priority"
       },
+      "PrioritySummary": {
+        "properties": {
+          "estimated": {
+            "type": "string",
+            "title": "Estimated"
+          },
+          "spent": {
+            "type": "string",
+            "title": "Spent"
+          },
+          "remaining": {
+            "type": "string",
+            "title": "Remaining"
+          },
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "without_price": {
+            "type": "integer",
+            "title": "Without Price"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated",
+          "spent",
+          "remaining",
+          "items",
+          "missing",
+          "without_price",
+          "priority"
+        ],
+        "title": "PrioritySummary"
+      },
       "RefreshIn": {
         "properties": {
           "refresh_token": {
@@ -1760,6 +1829,55 @@
         "title": "RoomReorder",
         "description": "Todos os cômodos do usuário, na ordem nova."
       },
+      "RoomSummary": {
+        "properties": {
+          "estimated": {
+            "type": "string",
+            "title": "Estimated"
+          },
+          "spent": {
+            "type": "string",
+            "title": "Spent"
+          },
+          "remaining": {
+            "type": "string",
+            "title": "Remaining"
+          },
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "without_price": {
+            "type": "integer",
+            "title": "Without Price"
+          },
+          "room_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Room Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated",
+          "spent",
+          "remaining",
+          "items",
+          "missing",
+          "without_price",
+          "room_id",
+          "name"
+        ],
+        "title": "RoomSummary"
+      },
       "RoomUpdate": {
         "properties": {
           "name": {
@@ -1790,6 +1908,44 @@
         },
         "type": "object",
         "title": "RoomUpdate"
+      },
+      "Summary": {
+        "properties": {
+          "total": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "purchased": {
+            "type": "integer",
+            "title": "Purchased"
+          },
+          "owned": {
+            "type": "integer",
+            "title": "Owned"
+          },
+          "by_room": {
+            "items": {
+              "$ref": "#/components/schemas/RoomSummary"
+            },
+            "type": "array",
+            "title": "By Room"
+          },
+          "by_priority": {
+            "items": {
+              "$ref": "#/components/schemas/PrioritySummary"
+            },
+            "type": "array",
+            "title": "By Priority"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "purchased",
+          "owned",
+          "by_room",
+          "by_priority"
+        ],
+        "title": "Summary"
       },
       "TokenIn": {
         "properties": {
@@ -1838,6 +1994,45 @@
           "must_change_password"
         ],
         "title": "TokenPairOut"
+      },
+      "Totals": {
+        "properties": {
+          "estimated": {
+            "type": "string",
+            "title": "Estimated"
+          },
+          "spent": {
+            "type": "string",
+            "title": "Spent"
+          },
+          "remaining": {
+            "type": "string",
+            "title": "Remaining"
+          },
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "without_price": {
+            "type": "integer",
+            "title": "Without Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated",
+          "spent",
+          "remaining",
+          "items",
+          "missing",
+          "without_price"
+        ],
+        "title": "Totals",
+        "description": "Valores de um grupo de itens. Itens que já temos ficam fora dos valores."
       },
       "UserCreate": {
         "properties": {

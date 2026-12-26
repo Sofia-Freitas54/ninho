@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { itemsApi, roomsApi, type DeleteRoomOptions, type ItemFilters } from '../api/enxoval';
+import {
+  itemsApi,
+  roomsApi,
+  summaryApi,
+  type DeleteRoomOptions,
+  type ItemFilters,
+} from '../api/enxoval';
 import type { ItemCreate, ItemUpdate, RoomCreate, RoomUpdate } from '../api/types';
 import { useToast } from '../toast/ToastContext';
 import { useNotifiedMutation } from '../toast/useNotifiedMutation';
@@ -12,11 +18,14 @@ export const keys = {
   items: (filters: ItemFilters = {}) => ['items', filters] as const,
   allItems: ['items'] as const,
   item: (id: string) => ['item', id] as const,
+  summary: ['summary'] as const,
 };
 
-const ENXOVAL = [keys.rooms, keys.allItems, ['item']];
+const ENXOVAL = [keys.rooms, keys.allItems, ['item'], keys.summary];
 
 export const useRooms = () => useQuery({ queryKey: keys.rooms, queryFn: roomsApi.list });
+
+export const useSummary = () => useQuery({ queryKey: keys.summary, queryFn: summaryApi.get });
 
 export const useItems = (filters: ItemFilters = {}) =>
   useQuery({ queryKey: keys.items(filters), queryFn: () => itemsApi.list(filters) });
@@ -79,6 +88,7 @@ export function useReorderRooms() {
     mutationFn: (ids: string[]) => roomsApi.reorder(ids),
     onSuccess: (rooms) => {
       queryClient.setQueryData(keys.rooms, rooms);
+      void queryClient.invalidateQueries({ queryKey: keys.summary });
       toast.success('Ordem dos cômodos salva.');
     },
     onError: (error) => {

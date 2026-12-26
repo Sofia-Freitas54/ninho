@@ -360,6 +360,31 @@ export interface paths {
         patch: operations["update_item_api_v1_items__item_id__patch"];
         trace?: never;
     };
+    "/api/v1/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Summary
+         * @description Resumo de gastos: total, por cômodo e por prioridade.
+         *
+         *     - **Estimado**: valor estimado × quantidade. Itens que já temos ficam fora.
+         *     - **Gasto**: soma do valor pago dos itens comprados.
+         *     - **Falta comprar**: estimado dos itens que ainda não foram comprados.
+         *     - **Sem preço**: itens que faltam comprar e ainda não têm valor estimado.
+         */
+        get: operations["get_summary_api_v1_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -524,6 +549,22 @@ export interface components {
          * @enum {string}
          */
         Priority: "alta" | "media" | "baixa";
+        /** PrioritySummary */
+        PrioritySummary: {
+            /** Estimated */
+            estimated: string;
+            /** Spent */
+            spent: string;
+            /** Remaining */
+            remaining: string;
+            /** Items */
+            items: number;
+            /** Missing */
+            missing: number;
+            /** Without Price */
+            without_price: number;
+            priority: components["schemas"]["Priority"];
+        };
         /** RefreshIn */
         RefreshIn: {
             /** Refresh Token */
@@ -590,12 +631,46 @@ export interface components {
             /** Ids */
             ids: string[];
         };
+        /** RoomSummary */
+        RoomSummary: {
+            /** Estimated */
+            estimated: string;
+            /** Spent */
+            spent: string;
+            /** Remaining */
+            remaining: string;
+            /** Items */
+            items: number;
+            /** Missing */
+            missing: number;
+            /** Without Price */
+            without_price: number;
+            /**
+             * Room Id
+             * Format: uuid
+             */
+            room_id: string;
+            /** Name */
+            name: string;
+        };
         /** RoomUpdate */
         RoomUpdate: {
             /** Name */
             name?: string | null;
             /** Icon */
             icon?: string | null;
+        };
+        /** Summary */
+        Summary: {
+            total: components["schemas"]["Totals"];
+            /** Purchased */
+            purchased: number;
+            /** Owned */
+            owned: number;
+            /** By Room */
+            by_room: components["schemas"]["RoomSummary"][];
+            /** By Priority */
+            by_priority: components["schemas"]["PrioritySummary"][];
         };
         /** TokenIn */
         TokenIn: {
@@ -617,6 +692,24 @@ export interface components {
             expires_in: number;
             /** Must Change Password */
             must_change_password: boolean;
+        };
+        /**
+         * Totals
+         * @description Valores de um grupo de itens. Itens que já temos ficam fora dos valores.
+         */
+        Totals: {
+            /** Estimated */
+            estimated: string;
+            /** Spent */
+            spent: string;
+            /** Remaining */
+            remaining: string;
+            /** Items */
+            items: number;
+            /** Missing */
+            missing: number;
+            /** Without Price */
+            without_price: number;
         };
         /**
          * UserCreate
@@ -1367,6 +1460,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_v1_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
                 };
             };
         };

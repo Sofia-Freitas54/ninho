@@ -54,3 +54,22 @@ Dois campos opcionais, que podem vir juntos:
 - No site, o pop-up de item tem a chave "Já temos este item", que esconde valor estimado, data prevista, link, loja física e prioridade. Na lista, o item ganha a caixinha Sage, o selo "Já temos" e um filtro próprio.
 
 Valores em dinheiro vão e voltam como texto com duas casas (`"459.90"`), para não perder centavos.
+
+## Resumo de gastos
+
+`GET /summary` devolve os totais da conta, por cômodo (na ordem dos cômodos) e por prioridade (alta, média, baixa). Cada grupo traz:
+
+| Campo | O que é |
+| --- | --- |
+| `estimated` | Valor estimado × quantidade. Itens que já temos ficam fora |
+| `spent` | Soma do valor pago dos itens comprados |
+| `remaining` | Estimado do que ainda falta comprar |
+| `items` | Quantos itens o grupo tem |
+| `missing` | Quantos faltam comprar (nem comprados, nem "já temos") |
+| `without_price` | Dos que faltam, quantos ainda não têm valor estimado |
+
+No topo vêm também `purchased` e `owned` (quantos itens foram comprados e quantos já tínhamos).
+
+No site, a tela **Resumo** mostra três números (gasto até agora, estimado total e falta comprar), a barra de itens prontos e duas abas, como na planilha: **Por cômodo** (estimado, já gasto, falta comprar e itens faltando) e **Por prioridade** (falta comprar, itens faltando e sem preço), cada uma com a linha de total.
+
+Clicar numa prioridade (ou num cômodo) abre um pop-up com os itens dela: pendentes primeiro, com cômodo, valor estimado ou pago, e o selo **Sem preço** nos que ainda não têm valor. Clicar num item abre o pop-up de editar e, ao fechar, volta para o Resumo.
